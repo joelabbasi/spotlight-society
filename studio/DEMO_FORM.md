@@ -21,3 +21,9 @@ Provider documentation: https://formsubmit.co/documentation and https://formsubm
 The live validation endpoint responds correctly, but the explicitly approved provider delivery test timed out without confirming acceptance. Provider availability checks were intermittent. Do not treat this as a confirmed delivered message or claim forwarding is restored.
 
 The form now retains details on failure, bounds the browser's send wait, and offers a prefilled email draft and a copy-request button at all times. Both alternatives include the entered request and fixed business destination. They do not silently retry or automatically send another email. Inbox delivery still needs a confirmed provider test or replacement email service.
+
+## Standard browser submission — December 9, 2026
+
+A user-approved test through the production `/api/demo` handler returned HTTP 502 with `delivery_timeout`, confirming failure of its upstream handoff. The primary form now posts directly to FormSubmit's standard HTML form endpoint. This uses the provider's built-in verification rather than the failing server-to-server AJAX route. Email, phone and request details remain required, and default reCAPTCHA remains enabled. The provider returns to the website's confirmation URL after processing. Email draft and copy-request alternatives remain available.
+
+The legacy `/api/demo` endpoint is retained with safe diagnostic codes, but is no longer the homepage's submission target. No claim is made that the browser flow or inbox receipt has been verified until a visitor completes provider verification and Joe confirms receipt. A provider activation email may still require Joe's action.
