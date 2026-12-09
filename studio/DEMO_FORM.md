@@ -15,3 +15,9 @@ An earlier test containing contact details was rejected by automatic approval re
 Do not tell users that a demo is booked or an email has arrived based only on a successful HTTP response. Never send real customer data as part of a development test.
 
 Provider documentation: https://formsubmit.co/documentation and https://formsubmit.co/ajax-documentation
+
+## Delivery recovery — December 9, 2026
+
+The live validation endpoint responds correctly, but the explicitly approved provider delivery test timed out without confirming acceptance. Provider availability checks were intermittent. Do not treat this as a confirmed delivered message or claim forwarding is restored.
+
+The form now retains details on failure, bounds the browser's send wait, and offers a prefilled email draft and a copy-request button at all times. Both alternatives include the entered request and fixed business destination. They do not silently retry or automatically send another email. Inbox delivery still needs a confirmed provider test or replacement email service.
