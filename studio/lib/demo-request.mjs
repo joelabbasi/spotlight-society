@@ -3,6 +3,15 @@ const ENDPOINT = `https://formsubmit.co/ajax/${RECIPIENT}`;
 const attempts = new Map();
 const WINDOW = 10 * 60_000;
 
+export function deliveryFailure(status, result) {
+  const message = String(result?.message || '');
+  if (/activat|confirm.*email|verify.*email/i.test(message)) return 'delivery_activation_required';
+  if (/captcha/i.test(message)) return 'delivery_verification_required';
+  if (/limit|too many|quota/i.test(message) || status === 429) return 'delivery_rate_limited';
+  if (/blacklist|blocked|spam|forbidden/i.test(message) || status === 403) return 'delivery_blocked';
+  return `delivery_rejected_${status}`;
+}
+
 export function validateDemo(input) {
   const email = typeof input?.email === 'string' ? input.email.trim() : '';
   const phone = typeof input?.phone === 'string' ? input.phone.trim() : '';
@@ -55,11 +64,11 @@ export async function submitDemo(request,fetcher=fetch) {
       body:JSON.stringify({email:value.email,phone:value.phone,'Request details':value.details,_replyto:value.email,_subject:'Demo request — Spotlight Society',_template:'table',_url:site}),
       signal:AbortSignal.timeout(15_000),
     });
-    let result;try{result=await response.json();}catch{return json({ok:false,message:'Your request could not be confirmed. Please email joe@spotlightsociety.org directly.'},502);}
+    let result;try{result=await response.json();}catch{return json({ok:false,code:`delivery_invalid_response_${response.status}`,message:'Your request could not be confirmed. Please email joe@spotlightsociety.org directly.'},502);}
     const activation=/activat|confirm.*email|verify.*email/i.test(String(result.message||''));
-    if(!response.ok || activation || !(result.success===true || result.success==='true'))return json({ok:false,message:'Your request could not be sent right now. Please email joe@spotlightsociety.org directly.'},503);
+    if(!response.ok || activation || !(result.success===true || result.success==='true'))return json({ok:false,code:deliveryFailure(response.status,result),message:'Your request could not be sent right now. Please email joe@spotlightsociety.org directly.'},503);
     return json({ok:true,message:'Request sent. We’ll get in touch to arrange your demo.'});
-  } catch {
-    return json({ok:false,message:'We couldn’t confirm delivery. Please email joe@spotlightsociety.org before trying again.'},502);
+  } catch(error) {
+    return json({ok:false,code:error.name==='TimeoutError'?'delivery_timeout':'delivery_connection_failed',message:'We couldn’t confirm delivery. Please email joe@spotlightsociety.org before trying again.'},502);
   }
 }
