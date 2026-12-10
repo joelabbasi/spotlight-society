@@ -1,29 +1,26 @@
-# Demo request form
+# Contact request delivery
 
-The homepage's `#demo` section collects request details, email, and phone. All three are required. The same-origin `/api/demo` endpoint validates fields and forwards only those fields to the fixed recipient `joe@spotlightsociety.org` through FormSubmit. It does not accept recipient overrides. The visitor's email becomes Reply-To.
+The homepage's `#demo` form collects email, phone and request details. It requests a conversation, not a reserved calendar appointment. The browser posts to the same-origin `/api/demo` endpoint. Cloudflare Pages validates the request, then calls the private-token-protected Google Apps Script web app in `integrations/google-contact-sender.gs`.
 
-The form requests a conversation; it does not reserve a calendar appointment. It shows success only after a successful provider response without an activation warning. Invalid requests, oversized bodies, cross-origin submissions, and honeypot entries are rejected before any provider call. There is basic, per-server-instance abuse throttling. Submitted contact details are not logged or stored by the application. FormSubmit has its own processing and retention policies.
+## Configuration
 
-## Activation confirmed by user; delivery test accepted
+1. Save the sender source in the Google Apps Script project owned by the authorized Google sender account. Run `configureSender` and approve Google's send-mail permission. The function creates the `FORM_TOKEN` Script Property without printing it.
+2. Deploy a version as a web app, executing as the owner, with access set to Anyone. The public health check reveals only whether the sender is configured. Sending requires the private token.
+3. Set production Cloudflare Pages variable `CONTACT_GOOGLE_URL` to the deployed `https://script.google.com/macros/s/.../exec` URL. Set **secret** `CONTACT_GOOGLE_TOKEN` to the `FORM_TOKEN` Script Property. Never put this token in source, frontend assets, URLs, logs or GitHub.
+4. Deploy the site after saving the bindings. The framework preview route reads the same names from its server environment; preview environments must be configured separately.
 
-The user confirmed clicking the activation link. They then explicitly approved a test via FormSubmit to `joe@spotlightsociety.org` containing only “Spotlight demo form delivery test — no customer inquiry,” with no phone or customer details.
+Deployments are versioned: editing Apps Script alone does not update the live sender. Update its deployment to a new version after future sender changes. Keep the same token when updating. Rotate it in both Google Script Properties and Cloudflare if compromised.
 
-FormSubmit returned `success: "true"` and “The form was submitted successfully.” This verifies provider acceptance after activation. Joe still needs to confirm inbox receipt; inbox delivery and a full customer-form submission have not been independently verified. The production domain may require its own activation after launch.
+## Delivery and safety
 
-An earlier test containing contact details was rejected by automatic approval review and was not sent. Do not send further test emails without authorization.
+The sender is locked to `joe@spotlightsociety.org`; callers cannot override the recipient or sender. The visitor's validated email becomes Reply-To. Emails are sent using the authorized owner's Google account, with the display name Spotlight Society website. The Google account must remain active and authorized.
 
-Do not tell users that a demo is booked or an email has arrived based only on a successful HTTP response. Never send real customer data as part of a development test.
+The API checks origin, input lengths, a honeypot and per-instance IP throttling. The sender checks the private token and validates fields again. It serializes requests, suppresses repeated request IDs for 48 hours and caps sending at 50 per Los Angeles calendar day, subject to Google's remaining daily mail quota. In-memory IP throttling is best-effort, not a distributed abuse limit. Sent IDs and aggregate daily counts are stored in Script Properties; the application does not log or persist submission contents. Google processes the email.
 
-Provider documentation: https://formsubmit.co/documentation and https://formsubmit.co/ajax-documentation
+The form shows success only after Google MailApp accepts the send. This does not prove inbox receipt. Timeouts can leave delivery uncertain, so the browser preserves the same request ID when retrying unchanged fields. There is no automatic resend. Failed requests retain their details and offer email-draft and copy-request alternatives. Missing sender configuration fails closed with `delivery_not_configured`.
 
-## Delivery recovery — December 9, 2026
+## Verification
 
-The live validation endpoint responds correctly, but the explicitly approved provider delivery test timed out without confirming acceptance. Provider availability checks were intermittent. Do not treat this as a confirmed delivered message or claim forwarding is restored.
+Run `node --test studio/tests/contact-delivery.test.mjs` and `npm run build:pages --prefix studio` from the repository root. Tests use mocks and send no real email. Any live test must use authorized test details; never use customer information. Confirm provider acceptance separately from Joe's inbox receipt.
 
-The form now retains details on failure, bounds the browser's send wait, and offers a prefilled email draft and a copy-request button at all times. Both alternatives include the entered request and fixed business destination. They do not silently retry or automatically send another email. Inbox delivery still needs a confirmed provider test or replacement email service.
-
-## Standard browser submission — December 9, 2026
-
-A user-approved test through the production `/api/demo` handler returned HTTP 502 with `delivery_timeout`, confirming failure of its upstream handoff. The primary form now posts directly to FormSubmit's standard HTML form endpoint. This uses the provider's built-in verification rather than the failing server-to-server AJAX route. Email, phone and request details remain required, and default reCAPTCHA remains enabled. The provider returns to the website's confirmation URL after processing. Email draft and copy-request alternatives remain available.
-
-The legacy `/api/demo` endpoint is retained with safe diagnostic codes, but is no longer the homepage's submission target. No claim is made that the browser flow or inbox receipt has been verified until a visitor completes provider verification and Joe confirms receipt. A provider activation email may still require Joe's action.
+On December 9, 2026, FormSubmit's native verification flow returned a provider server error, and its API also rate-limited tests. This integration replaces FormSubmit; it requires no Squarespace DNS changes or verified Resend domain.

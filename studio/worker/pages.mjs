@@ -7,7 +7,7 @@ export default {
     const method = path === '/api/demo' ? 'POST' : 'GET';
     if (['/api/demo', '/api/gallery', '/api/gallery/thumbnail'].includes(path)) {
       if (request.method !== method) return new Response('Method not allowed', { status: 405, headers: { Allow: method } });
-      if (path === '/api/demo') return submitDemo(request);
+      if (path === '/api/demo') return submitDemo(request, fetch, {url: env.CONTACT_GOOGLE_URL, token: env.CONTACT_GOOGLE_TOKEN});
       if (path === '/api/gallery/thumbnail') return thumbnailResponse(request);
       return galleryResponse();
     }
