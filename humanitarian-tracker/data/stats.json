@@ -1,7 +1,7 @@
 {
-  "projects": 362,
-  "countries": 81,
-  "updated_at": "2026-12-09T16:57:36+00:00",
+  "projects": 379,
+  "countries": 83,
+  "updated_at": "2026-12-10T06:56:04+00:00",
   "source": "https://gam-dashboard.github.io/dashboard/#/",
   "feed": "https://dashboard-endpoint.onrender.com/api/projects"
 }
