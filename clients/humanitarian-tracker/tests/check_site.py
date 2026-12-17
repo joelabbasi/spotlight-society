@@ -71,8 +71,8 @@ class ClientReviewTests(unittest.TestCase):
    self.assertIn('class="footer-ein"',page[page.index('<footer>'):])
  def test_all_gallery_photos_are_local(self):
   page=Page(ROOT/'gallery.html');photos=[a for t,a in page.elements if 'data-photo' in a]
-  self.assertEqual(len(photos),156)
-  self.assertEqual(len({p['data-album'] for p in photos}),7)
+  self.assertEqual(len(photos),164)
+  self.assertEqual(len({p['data-album'] for p in photos}),8)
   for photo in photos:
    self.assertTrue(photo['href'].startswith('assets/'))
    self.assertTrue((ROOT/photo['href']).is_file())
