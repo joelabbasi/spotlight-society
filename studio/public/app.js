@@ -56,12 +56,13 @@ const hero = $('.hero');
 let heroFrame = 0;
 function updateHero() {
   heroFrame = 0;
-  if (reducedMotion.matches) { hero.style.removeProperty('--hero-scale'); hero.style.removeProperty('--hero-radius'); return; }
+  if (reducedMotion.matches) { hero.style.removeProperty('--travel'); hero.style.removeProperty('--hero-scale'); hero.style.removeProperty('--hero-radius'); return; }
   const progress = Math.min(1, Math.max(0, scrollY / (innerHeight * .45)));
+  hero.style.setProperty('--travel', progress);
   hero.style.setProperty('--hero-scale', String(1 - progress * .16));
-  hero.style.setProperty('--hero-radius', `${progress * 20}px`);
+  hero.style.setProperty('--hero-radius', `${progress * 42}px`);
 }
-addEventListener('scroll', () => { if (!heroFrame && scrollY < innerHeight * 1.6) heroFrame = requestAnimationFrame(updateHero); }, { passive: true });
+addEventListener('scroll', () => { if (!heroFrame && (scrollY < innerHeight * 1.6 || hero.style.getPropertyValue("--travel") !== "1")) heroFrame = requestAnimationFrame(updateHero); }, { passive: true });
 addEventListener('resize', () => { closeMenu(); updateHero(); });
 
 const reel = $('#reel'), playback = $('#playback'), cuts = $$('.cuts button');
@@ -107,14 +108,53 @@ reducedMotion.addEventListener('change', () => { playing = !reducedMotion.matche
 new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; syncReel(); }).observe(hero);
 syncReel();
 const rail = $('.photo-grid');
-let start, moved = false;
+// Mouse flicks settle at the nearest projected frame. Touch uses native inertia.
+let start, moved = false, historyX = [], glide;
+function stopGlide() { cancelAnimationFrame(glide); }
+rail.addEventListener('wheel', stopGlide, {passive:true});
+rail.addEventListener('keydown', stopGlide);
+function settleRail(e) {
+  if (!start) return;
+  start = null;
+  if (!moved || reducedMotion.matches) return;
+  const recent = historyX.filter(sample => e.timeStamp - sample.time < 100);
+  const first = recent[0];
+  let velocity = first ? (first.x - e.clientX) * 1000 / Math.max(8, e.timeStamp - first.time) : 0;
+  velocity = Math.max(-3600, Math.min(3600, velocity));
+  let x = rail.scrollLeft;
+  const projected = x + velocity * .38;
+  const limit = rail.scrollWidth - rail.clientWidth;
+  const left = rail.firstElementChild.getBoundingClientRect().left;
+  const stops = [...rail.children].map(card => Math.min(limit, card.getBoundingClientRect().left - left));
+  const goal = stops.reduce((a,b) => Math.abs(a-projected) < Math.abs(b-projected) ? a : b);
+  let last = performance.now();
+  function tick(now) {
+    const dt = Math.max(0, Math.min(.05, (now-last)/1000));
+    last = now;
+    // Exact critically damped spring, independent of display refresh rate.
+    const offset = x-goal, slope = velocity + 14*offset, decay = Math.exp(-14*dt);
+    x = goal + (offset + slope*dt)*decay;
+    velocity = (velocity - 14*slope*dt)*decay;
+    if (reducedMotion.matches || (Math.abs(x-goal)<.5 && Math.abs(velocity)<5)) {
+      rail.scrollLeft = goal;
+      return;
+    }
+    rail.scrollLeft = x;
+    glide = requestAnimationFrame(tick);
+  }
+  glide = requestAnimationFrame(tick);
+}
 rail.onpointerdown = e => {
+  stopGlide();
+  historyX = [{x:e.clientX,time:e.timeStamp}];
   moved = false;
   if (e.pointerType === 'mouse' && e.button === 0) start = [e.clientX,rail.scrollLeft];
 };
 rail.ondragstart = e => e.preventDefault();
 rail.onpointermove = e => {
   if (!start) return;
+  historyX.push({x:e.clientX,time:e.timeStamp});
+  if (historyX.length > 24) historyX.shift();
   const dx = start[0] - e.clientX;
   if (Math.abs(dx) > 5) {
     moved = true;
@@ -122,7 +162,7 @@ rail.onpointermove = e => {
     rail.scrollLeft = start[1] + dx;
   }
 };
-window.addEventListener('pointerup', () => start = null);
+window.addEventListener('pointerup', settleRail);
 rail.onpointercancel = () => start = null;
 rail.addEventListener('click', e => {
   if (moved && e.detail) { e.stopPropagation(); e.preventDefault(); }
