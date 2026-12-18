@@ -122,3 +122,33 @@ body{--lime:#d8ed9a;--forest:#0e3528}
   }
 }
 @media(prefers-reduced-motion:reduce){#header,.cuts button{transition:none}}
+
+@media(prefers-reduced-motion:no-preference) and (min-height:520px){
+  #home{height:205svh}
+  #home .mast h1{transform:translateY(calc(var(--travel,0)*-18vh)) scale(calc(1 + var(--travel,0)*.48));opacity:clamp(0,1.1 - var(--travel,0)*2.1,1)}
+  #home .mast h1 em{transform:translate(calc(var(--travel,0)*-36vw),calc(var(--travel,0)*26vh))}
+  #home .mast p{opacity:calc(1 - var(--travel,0)*3)}
+  #home .veil{opacity:calc(1 - var(--travel,0)*.64)}
+  #work{height:calc(100svh + var(--run,0px));padding-block:0}
+  .work-window{position:sticky;top:0;height:100svh;display:flex;flex-direction:column;justify-content:center}
+  #work .section-top{margin-bottom:3svh}
+  #work .section-title{margin-bottom:2svh}
+  #work .section-title h2{font-size:min(12vw,11svh)}
+  #work .gallery-page-link{margin:0 0 3svh;align-self:flex-start}
+  #work .image-wrap{height:min(54svh,90vw)}
+  #work .photo-grid{padding-bottom:12px;flex-shrink:0}
+  @supports(animation-timeline:view()){
+    .campaign .pour img:first-child{animation:develop linear both;animation-timeline:view();animation-range:entry 0% cover 58%}
+    .campaign .pitch,.web-copy{animation:slide-copy linear both;animation-timeline:view();animation-range:entry 0% cover 48%}
+    .campaign .pour img+img{animation:print linear both;animation-timeline:view()}
+    #services .service-row{animation:typeset linear both;animation-timeline:view();animation-range:entry 0% cover 42%}
+    .web-section .browser-demo{animation:assemble linear both;animation-timeline:view();animation-range:entry 0% cover 56%}
+    .web-section .phone{animation:phone-slide linear both;animation-timeline:view();animation-range:entry 0% cover 60%}
+    @keyframes develop{from{transform:translate(20%,25%) rotate(14deg) scale(.42);border-radius:50%}to{transform:none}}
+    @keyframes slide-copy{from{translate:-40% 30%;opacity:.08}to{translate:0;opacity:1}}
+    @keyframes print{from{transform:translate(110%,55%) rotate(18deg)}55%{transform:translateY(0) rotate(-7deg)}to{transform:translate(-20%,-35%) rotate(-12deg)}}
+    @keyframes typeset{from{transform:translateX(-12%) scale(.82);opacity:.2}to{transform:none;opacity:1}}
+    @keyframes assemble{from{transform:perspective(900px) rotateX(42deg) translateY(35%) scale(.66)}to{transform:none}}
+    @keyframes phone-slide{from{transform:translate(85%,50%) rotate(20deg)}to{transform:none}}
+  }
+}
