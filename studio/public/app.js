@@ -21,7 +21,7 @@ function playWelcome(trigger = null) {
   welcome.showModal(); document.body.classList.add('welcome-active');
   try { sessionStorage.setItem(welcomeKey, 'seen'); } catch {}
   $('#skip-welcome').focus({ preventScroll: true });
-  if (!reducedMotion.matches) welcomeTimer = setTimeout(() => finishWelcome(), 2650);
+  if (!reducedMotion.matches) welcomeTimer = setTimeout(() => finishWelcome(), 2050);
   else $('#skip-welcome').textContent = 'Enter site ↗';
 }
 $('#skip-welcome').addEventListener('click', () => finishWelcome(true));
@@ -30,7 +30,7 @@ $('#replay-intro').addEventListener('click', e => playWelcome(e.currentTarget));
 reducedMotion.addEventListener('change', () => { if(welcome.open) finishWelcome(true); });
 let welcomeSeen = false;
 try { welcomeSeen = sessionStorage.getItem(welcomeKey) === 'seen'; } catch {}
-if (!welcomeSeen && (!location.hash || location.hash === '#home')) playWelcome();
+if (!reducedMotion.matches && !welcomeSeen && (!location.hash || location.hash === '#home')) playWelcome();
 
 
 // Render useful content by default; motion only enhances it.
@@ -59,13 +59,21 @@ let currentSlide = 0, slideTimer, slidesPaused = reducedMotion.matches, heroVisi
 function syncSlideshow() {
   clearInterval(slideTimer);
   if (slidesPaused || reducedMotion.matches || document.hidden || !heroVisible) return;
-  slideTimer = setInterval(() => {
-    slides[currentSlide].classList.remove('active');
-    currentSlide = (currentSlide + 1) % slides.length;
-    slides[currentSlide].classList.add('active');
-    $('#slide-count').textContent = `0${currentSlide + 1} / 03`;
-  }, 6500);
+  slideTimer = setInterval(() => selectFrame((currentSlide+1)%slides.length),6500);
 }
+const negatives = $$('.negatives button');
+function selectFrame(index) {
+  slides[currentSlide].classList.remove('active');
+  negatives[currentSlide].setAttribute('aria-pressed','false');
+  currentSlide=index;
+  slides[index].classList.add('active');
+  negatives[index].setAttribute('aria-pressed','true');
+  $('#slide-count').textContent='0'+(index+1)+' / 03';
+}
+negatives.forEach((button,index)=>button.addEventListener('click',()=>{
+  selectFrame(index);
+  syncSlideshow();
+}));
 $('#pause-slides').addEventListener('click', () => {
   slidesPaused = !slidesPaused;
   $('#pause-slides').textContent = slidesPaused ? 'Play ▷' : 'Pause Ⅱ';
@@ -138,15 +146,6 @@ lightbox.addEventListener('keydown', e => {
   if(e.key === 'ArrowRight') { e.preventDefault(); showPhoto(photoIndex + 1); }
   if(e.key === 'ArrowLeft') { e.preventDefault(); showPhoto(photoIndex - 1); }
 });
-let touchStart = null;
-stage.addEventListener('touchstart', e => { if(e.touches.length === 1) touchStart = e.touches[0].clientX; }, { passive:true });
-stage.addEventListener('touchend', e => {
-  if (touchStart !== null && !stage.classList.contains('zoomed')) {
-    const diff = e.changedTouches[0].clientX - touchStart;
-    if(Math.abs(diff) > 70) showPhoto(photoIndex + (diff < 0 ? 1 : -1));
-  }
-  touchStart = null;
-}, { passive:true });
 $('#fullscreen').hidden = !lightbox.requestFullscreen;
 $('#fullscreen').addEventListener('click', async () => {
   try { if(document.fullscreenElement) await document.exitFullscreen(); else await lightbox.requestFullscreen(); }

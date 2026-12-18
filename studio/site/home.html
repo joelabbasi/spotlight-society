@@ -11,13 +11,13 @@
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
   <script src="/demo.js" defer></script>
-</head>
+<link rel="stylesheet" href="/frames.css"><script defer src="/frames.js"></script></head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <dialog class="intro intro-scene" id="welcome" aria-labelledby="welcome-title welcome-brand" hidden>
     <div class="spotlight-cone" aria-hidden="true"></div>
     <div class="spotlight-pool" aria-hidden="true"></div>
-    <div class="welcome-copy"><p class="welcome-kicker">NICE TO MEET YOU.</p><h2 id="welcome-title">Hello. We’re</h2><span class="wordmark welcome-wordmark" id="welcome-brand" aria-label="Spotlight Society">SPOTLIGHT<span>SOCIETY</span></span><p class="welcome-services">MARKETING / FILM / PHOTOGRAPHY / WEB</p></div>
+    <div class="welcome-copy"><h2 id="welcome-title">Hello, we are</h2><span class="wordmark welcome-wordmark" id="welcome-brand" aria-label="Spotlight Society">SPOTLIGHT<span>SOCIETY</span></span><p class="welcome-services">MARKETING / FILM / PHOTOGRAPHY / WEB</p></div>
     <button id="skip-welcome" class="skip-welcome">Skip intro ↗</button>
     <span class="welcome-index" aria-hidden="true">SPOTLIGHT SOCIETY, LLC</span>
   </dialog>
@@ -35,12 +35,12 @@
           <img class="hero-image" src="assets/food.webp" alt="" width="1800" height="1200">
         </div>
         <div class="hero-shade"></div>
-        <div class="hero-topline"><span>INDEPENDENT CREATIVE STUDIO</span><span>MARKETING. FILM. PHOTOGRAPHY. WEB.</span></div>
+        <div class="hero-topline"><span>INDEPENDENT CREATIVE STUDIO</span></div>
         <div class="hero-content">
           <h1>Made to<br>be <em>seen.</em></h1>
           <div class="hero-bottom"><p>Marketing. Videography.<br>Photography. Websites.</p><a class="round-link" href="#work" aria-label="Explore selected work"><span>Explore<br>the work</span><b>↘</b></a></div>
         </div>
-        <div class="hero-controls"><span id="slide-count">01 / 03</span><button id="pause-slides" aria-label="Pause slideshow">Pause <span>Ⅱ</span></button><a href="#intro">Scroll to discover ↓</a></div>
+        <div class="hero-controls"><span id="slide-count">01 / 03</span><button id="pause-slides" aria-label="Pause slideshow">Pause <span>Ⅱ</span></button><div class="negatives" role="group" aria-label="Choose cover photograph"><button aria-label="Show After hours" aria-pressed="true"><img src="/assets/night-small.webp" alt=""></button><button aria-label="Show Afternoon light" aria-pressed="false"><img src="/assets/hero-small.webp" alt=""></button><button aria-label="Show At the table" aria-pressed="false"><img src="/assets/food-small.webp" alt=""></button></div></div>
       </div>
     </section>
     <section class="statement section-pad" id="intro">
