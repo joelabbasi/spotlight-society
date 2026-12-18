@@ -73,3 +73,14 @@ body{--lime:#eacaa1}
 .mast h1{letter-spacing:-.078em}
 .mast p{text-shadow:0 1px 6px #000}
 @media(max-width:700px){.veil{background:linear-gradient(#0006,#0004 50%,#0007)}}
+#lamp{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;opacity:0}
+#welcome.lit #lamp{opacity:.88}
+#welcome.lit .spotlight-cone,#welcome.lit .spotlight-pool{display:none}
+#welcome .welcome-copy{text-shadow:0 2px 20px #0007}
+@media(prefers-reduced-motion:no-preference){
+#welcome .welcome-copy h2{animation-delay:.32s}
+#welcome .welcome-wordmark{animation-delay:.58s}
+#welcome .welcome-services{animation-delay:.93s}
+#welcome.lit #lamp{animation:ignite .8s linear}
+@keyframes ignite{0%,50%,65%,72%{opacity:.15}55%,68%,100%{opacity:.88}}
+}

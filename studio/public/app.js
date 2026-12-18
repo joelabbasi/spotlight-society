@@ -5,12 +5,14 @@ const $$ = s => [...document.querySelectorAll(s)];
 
 // A brief, session-only welcome. The page is never hidden if scripting fails.
 const welcome = $('#welcome');
-const welcomeKey = 'spotlight-welcome-v3';
+const welcomeKey = 'spotlight-welcome-v4';
 let welcomeTimer, welcomeCloseTimer, welcomeTrigger = null;
 function finishWelcome(immediate = false) {
   clearTimeout(welcomeTimer); clearTimeout(welcomeCloseTimer);
   if (!welcome.open) return;
-  const close = () => { welcome.close(); welcome.hidden = true; document.body.classList.remove('welcome-active'); welcome.classList.remove('departing'); welcomeTrigger?.focus(); };
+  const close = () => {
+    $('#lamp').pause();
+    welcome.close(); welcome.hidden = true; document.body.classList.remove('welcome-active'); welcome.classList.remove('departing'); welcomeTrigger?.focus(); };
   if (immediate || reducedMotion.matches) close();
   else { welcome.classList.add('departing'); welcomeCloseTimer = setTimeout(close, 650); }
 }
@@ -21,7 +23,16 @@ function playWelcome(trigger = null) {
   welcome.showModal(); document.body.classList.add('welcome-active');
   try { sessionStorage.setItem(welcomeKey, 'seen'); } catch {}
   $('#skip-welcome').focus({ preventScroll: true });
-  if (!reducedMotion.matches) welcomeTimer = setTimeout(() => finishWelcome(), 2050);
+  if (!reducedMotion.matches) {
+    const lamp = $('#lamp');
+    if (!navigator.connection?.saveData) {
+      lamp.onplaying = () => welcome.classList.add('lit');
+      if (!lamp.src) lamp.src = '/assets/spotlight.mp4';
+      lamp.currentTime = 0;
+      lamp.play().catch(() => welcome.classList.remove('lit'));
+    }
+    welcomeTimer = setTimeout(() => finishWelcome(), 2650);
+  }
   else $('#skip-welcome').textContent = 'Enter site ↗';
 }
 $('#skip-welcome').addEventListener('click', () => finishWelcome(true));
@@ -56,9 +67,19 @@ addEventListener('resize', () => { closeMenu(); updateHero(); });
 const reel = $('#reel'), playback = $('#playback'), cuts = $$('.cuts button');
 let playing = !reducedMotion.matches && !navigator.connection?.saveData;
 let inView = true;
+let reelReady;
+// Pages may serve the whole MP4 without range support. A local blob keeps every cut seekable.
+function loadReel() {
+  return reelReady ??= fetch('/assets/reel.mp4').then(response => {
+    if (!response.ok) throw new Error('Reel unavailable');
+    return response.blob();
+  }).then(blob => {
+    reel.src = URL.createObjectURL(blob);
+  }).catch(() => { reel.src = '/assets/reel.mp4'; });
+}
 function syncReel() {
   if (!playing || !inView || document.hidden || welcome.open) return reel.pause();
-  if (!reel.src) reel.src = '/assets/reel.mp4';
+  if (!reel.src) return loadReel().then(syncReel);
   reel.play().catch(error => {
     if (error.name !== 'AbortError') playing = false;
   });
@@ -69,8 +90,9 @@ function playbackLabel() {
 }
 reel.onplay = reel.onpause = playbackLabel;
 playback.onclick = () => { playing = reel.paused; syncReel(); };
-cuts.forEach(button => button.onclick = () => {
-  if (!reel.src) reel.src = '/assets/reel.mp4';
+cuts.forEach(button => button.onclick = async () => {
+  await loadReel();
+  reel.preload = 'auto';
   reel.currentTime = Number(button.dataset.time);
 });
 reel.ontimeupdate = () => {
