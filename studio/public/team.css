@@ -71,3 +71,15 @@ body.still main{height:auto}
 @media(max-width:520px) and (min-height:701px){
  .cast{height:min(100%,125vw)}
 }
+
+/* Keep job titles with the names as the skill bubbles appear. */
+.role{position:absolute;top:85%;width:100%;margin:0;text-align:center;font-size:clamp(12px,1.1vw,18px);line-height:1.2;color:#f8f8ed;transform:translateX(var(--shift,0px))}
+article:has(.role) ul{top:calc(86% + 1.5rem)}
+@media(max-width:950px){
+ .role{top:70%;font-size:clamp(11px,2.9vw,15px)}
+ article:has(.role) ul{top:calc(72% + 16px)}
+}
+@media(max-width:520px) and (max-height:700px){
+ .role{top:65%}
+ article:has(.role) ul{top:calc(66% + 16px)}
+}
