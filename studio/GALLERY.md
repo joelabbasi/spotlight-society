@@ -2,7 +2,7 @@
 
 The source is the publicly shared Drive folder `1F3uVoKo2jGskFgXxl0j-wIO-GkjubZyv`.
 
-The site reads Google's public embedded-folder listing on the server. It does not store account credentials, require visitors to sign in, or use a build-time copy of the media list. The feed is revalidated at most every 60 seconds per server instance. The gallery checks again every 60 seconds while visible, when returning to the tab, and when Refresh is clicked. Short-lived image responses may be cached for five minutes.
+The site reads Google's public embedded-folder listing on the server. It does not store account credentials, require visitors to sign in, or use a build-time copy of the media list. The feed is revalidated at most every 60 seconds per server instance. Each visit starts in a shuffled order. Sync preserves that order and appends new items. The gallery checks again every five minutes while visible with the viewer closed, when returning to the tab, and when Refresh is clicked. Short-lived image responses may be cached for five minutes.
 
 Images and videos added to the folder's top level appear on the next successful refresh once Google exposes them in its public listing. Removed entries disappear. Subfolders and non-media files are skipped. The folder and its media must remain publicly viewable. Google's public embed markup is an upstream dependency: if Google changes it, `lib/gallery-source.mjs` may need an update. A Drive API integration would be the more durable choice for a larger collection.
 

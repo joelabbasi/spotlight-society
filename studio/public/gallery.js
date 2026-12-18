@@ -15,24 +15,46 @@ function setMode(grid){
 $('#grid-mode').onclick=()=>setMode(true);
 $('#floating-mode').onclick=()=>setMode(false);
 reduced.addEventListener('change',()=>{if(reduced.matches)setMode(true)});
+// Randomize each visit, retaining the relative order of surviving items during sync.
+function reconcile(incoming){
+  const pending=new Map(incoming.map(item=>[item.id,item]));
+  const retained=[];
+  for(const item of items){
+    if(pending.has(item.id)){
+      retained.push(pending.get(item.id));
+      pending.delete(item.id);
+    }
+  }
+  const additions=[...pending.values()];
+  for(let i=additions.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [additions[i],additions[j]]=[additions[j],additions[i]];
+  }
+  return retained.concat(additions);
+}
 function render(){
   const fragment=document.createDocumentFragment();
   items.forEach((item,index)=>{
     const card=document.createElement('figure');
-    card.className='gallery-card';
+    card.className=item.kind==='video'?'gallery-card':'gallery-card photo';
     const link=document.createElement('a');link.href=item.url;link.setAttribute('aria-label',`Open ${item.kind==='video'?'film':'photograph'}: ${title(item)}`);
     const img=document.createElement('img');img.src=item.thumbnail;img.alt=title(item);img.width=900;img.height=600;img.loading=index<12?'eager':'lazy';img.draggable=false;img.addEventListener('error',()=>card.classList.add('poster-error'));link.append(img);
     const icon=document.createElement('span');icon.className='gallery-play';icon.textContent=item.kind==='video'?'▶':'↗';icon.setAttribute('aria-hidden','true');link.append(icon);
     link.addEventListener('click',e=>{if(!modal.showModal)return;e.preventDefault();openMedia(index,link);});
-    const caption=document.createElement('figcaption');caption.className='gallery-caption';const name=document.createElement('span');name.textContent=title(item);const number=document.createElement('span');number.textContent=`${item.kind==='video'?'FILM':'PHOTO'} / ${String(index+1).padStart(2,'0')}`;caption.append(name,number);card.append(link,caption);fragment.append(card);
+    card.append(link);fragment.append(card);
   });
   canvas.replaceChildren(fragment);
 }
 async function refresh(){
-  if(busy)return;busy=true;$('#refresh-gallery').disabled=true;
+  if(busy||modal.open)return;busy=true;$('#refresh-gallery').disabled=true;
   try{
     const res=await fetch('/api/gallery',{cache:'no-store'});const data=await res.json();if(!res.ok||!Array.isArray(data.items))throw new Error(data.error||'Gallery unavailable.');
-    const changed=JSON.stringify(items)!==JSON.stringify(data.items);items=data.items;if(changed)render();
+    if(modal.open)return;
+    const next=reconcile(data.items);
+    if(JSON.stringify(items)!==JSON.stringify(next)){
+      items=next;
+      render();
+    }
     if(!items.length)tell('New work is on its way. This collection is empty for now.',true);else if(data.stale)tell('Showing the last available collection. Reconnecting to Drive…');else notice.hidden=true;
     const films=items.filter(i=>i.kind==='video').length,photos=items.length-films;
     $('#gallery-status').textContent=`${films?`${films} film${films===1?'':'s'}`:''}${films&&photos?' · ':''}${photos?`${photos} photo${photos===1?'':'s'}`:''}${data.stale?' · Offline copy':' · Updated from Drive'}`;
@@ -43,7 +65,7 @@ async function refresh(){
 }
 $('#refresh-gallery').addEventListener('click',refresh);
 // Live reads on entry and while the page remains in use. No fixed media snapshot.
-setInterval(()=>{if(!document.hidden&&!modal.open)refresh();},60_000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
+setInterval(()=>{if(!document.hidden&&!modal.open)refresh();},300_000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
 function resetZoom(){stage.classList.remove('zoomed');$('#zoom-media').textContent='Zoom +';$('#zoom-media').setAttribute('aria-pressed','false');}
 function showMedia(index){
   if(!items.length)return;selected=(index+items.length)%items.length;const item=items[selected];resetZoom();stage.replaceChildren();$('#media-title').textContent=title(item);$('#drive-original').href=item.url;$('#media-count').textContent=`${selected+1} / ${items.length}`;$('#zoom-media').hidden=item.kind==='video';
