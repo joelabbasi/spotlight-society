@@ -225,7 +225,7 @@ document.addEventListener('keydown', e => {
 });
 
 const photoLinks = $$('[data-photo]');
-const photos = photoLinks.map(a => ({ src: a.getAttribute('href'), alt: a.querySelector('img').alt, caption: a.closest('figure').querySelector('h3').textContent }));
+const photos = photoLinks.map(a => ({ src: a.getAttribute('href'), alt: a.querySelector('img').alt, caption: a.querySelector('img').alt }));
 const lightbox = $('#lightbox'), stage = $('#viewer-stage'), viewerImage = $('#viewer-image');
 let photoIndex = 0, returnFocus = null;
 function resetZoom() {
@@ -245,11 +245,14 @@ function toggleZoom() {
   $('#zoom').setAttribute('aria-label', zoomed ? 'Fit photograph to screen' : 'Zoom in');
   $('#zoom').setAttribute('aria-pressed', String(zoomed));
 }
-photoLinks.forEach((a,i) => a.addEventListener('click', e => {
+rail.addEventListener('click', e => {
+  const a=e.target.closest('[data-photo]');
+  if (!a) return;
+  const i=Number(a.dataset.photo);
   if (!lightbox.showModal) return;
   e.preventDefault(); returnFocus = a; showPhoto(i); lightbox.showModal();
   document.body.classList.add('locked'); $('#close-photo').focus();
-}));
+});
 $('#close-photo').addEventListener('click', () => lightbox.close());
 $('#next-photo').addEventListener('click', () => showPhoto(photoIndex + 1));
 $('#prev-photo').addEventListener('click', () => showPhoto(photoIndex - 1));
@@ -291,3 +294,37 @@ videoDialog.addEventListener('close', () => {
   $('#video-container').replaceChildren(); document.body.classList.remove('locked'); returnFocus?.focus();
 });
 videoDialog.addEventListener('click', e => { if(e.target === videoDialog) { const r=videoDialog.getBoundingClientRect(); if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom) videoDialog.close(); } });
+
+// Load a shuffled set of true landscapes without blocking the reel or changing an open viewer.
+async function loadLandscapes() {
+  const response = await fetch('/api/gallery');
+  if(!response.ok) return;
+  const pool = (await response.json()).items.filter(item=>item.kind==='image');
+  const frames = [];
+  for(let count=0; pool.length && count<18 && frames.length<6; count+=3){
+    const batch = Array.from({length:Math.min(3,pool.length)},()=>pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
+    const loaded = await Promise.all(batch.map(async item=>{
+      const image=new Image();
+      image.src=item.thumbnail;
+      try { await image.decode(); } catch { return null; }
+      if(image.naturalWidth<=image.naturalHeight) return null;
+      return {image,item};
+    }));
+    frames.push(...loaded.filter(Boolean));
+  }
+  if(frames.length<4 || lightbox.open || start || rail.contains(document.activeElement) || scrollY>work.offsetTop) return;
+  const cards=frames.slice(0,6).map(({image,item},i)=>{
+    const card=rail.firstElementChild.cloneNode(true);
+    const a=card.querySelector('a');
+    image.alt='Spotlight Society photograph '+(i+1);
+    a.href=item.thumbnail+'&large=1';
+    a.dataset.photo=i;
+    a.setAttribute('aria-label','Open photograph '+(i+1));
+    card.querySelector('img').replaceWith(image);
+    photos[i]={src:a.href,alt:image.alt,caption:''};
+    return card;
+  });
+  rail.replaceChildren(...cards);
+  measureStrip();
+}
+loadLandscapes().catch(()=>{}); // Local landscape photos remain available offline.

@@ -147,3 +147,20 @@ body{--lime:#d8ed9a;--forest:#0e3528}
     @keyframes phone-slide{from{transform:translate(85%,50%) rotate(20deg)}to{transform:none}}
   }
 }
+.campaign .pour img:first-child{height:auto;aspect-ratio:3/2}
+#work .photo-card:nth-child(n){width:min(74vw,81svh)}
+#work .photo-card .image-wrap{height:auto;aspect-ratio:3/2}
+#work .photo-card .image-wrap img{animation:none;object-fit:contain}
+#work .photo-grid{perspective:1250px;align-items:center;scrollbar-width:none}
+#work .photo-card a{display:block}
+@media(max-width:700px){#work .photo-card:nth-child(n){width:86vw}}
+@media(prefers-reduced-motion:no-preference){
+ @supports(animation-timeline:view()){
+  #work .photo-card a{animation:pass linear both;animation-timeline:view(inline)}
+  @keyframes pass{
+   from{transform:perspective(1100px) rotateY(-27deg) scale(.75);opacity:.45}
+   42%,58%{transform:perspective(1100px) rotateY(0) scale(1);opacity:1}
+   to{transform:perspective(1100px) rotateY(27deg) scale(.75);opacity:.45}
+  }
+ }
+}
