@@ -17,7 +17,7 @@
   function unlock() {
     if (!enabled || playingFilm()) return;
     if (!ctx) {
-      ctx = new Audio();
+      ctx = new Audio({latencyHint:'interactive'});
       master = ctx.createGain();
       master.gain.value = .36;
       master.connect(ctx.destination);
@@ -49,25 +49,48 @@
     source.start(at);
     source.stop(end+.01);
   }
+  // A short ceramic contact over a lower, damped mechanical tap.
+  function tap(pitch=1,level=1,delay=0) {
+    voice('sine',1960*pitch,1380*pitch,.024,.09*level,delay,.0009);
+    voice('triangle',470*pitch,205*pitch,.054,.21*level,delay,.0015);
+  }
+  // The upper partial keeps the impact audible on small phone speakers.
+  function impact(delay=0,level=1) {
+    voice('sine',132,55,.62,.39*level,delay,.007);
+    voice('sine',220,110,.35,.15*level,delay,.004);
+    voice('triangle',110,110,.64,.09*level,delay,.015);
+  }
+  function bloom(delay,level) {
+    [220,329.63,440,554.37,659.25].forEach((hz,i)=>{
+      voice('sine',hz,hz,1.45-i*.08,level/(1+i*.48),delay+i*.042,.055);
+      voice('sine',hz*1.004,hz*1.004,1.65,level*.32,delay+.09+i*.042,.1);
+    });
+  }
   const sounds={
-    click:()=>voice('sine',740,340,.065,.14),
+    tick:()=>tap(1.36,.36),
+    click:()=>tap(),
+    switch:()=>{ tap(.82,.92); tap(1.38,.64,.052); },
     shutter:()=>{
-      voice('air',5200,800,.085,.66);
+      voice('air',5200,800,.085,.55);
       voice('triangle',320,95,.09,.23);
-      voice('air',1900,520,.14,.55,.085);
+      voice('air',1900,520,.14,.43,.085);
+      impact(.065,.46);
     },
     light:()=>{
       sounds.shutter();
-      voice('sine',86,130,.8,.2,.12,.12);
-      voice('sine',659,659,.64,.059,.23);
+      tap(.75,.85,.17);
+      impact(.23);
+      bloom(.26,.17);
     },
-    focus:()=>voice('sine',370,650,.13,.11),
-    close:()=>voice('sine',520,230,.14,.13),
-    shuffle:()=>[0,.055,.115].forEach((t,i)=>voice('air',3200-i*440,650,.14,.34,t)),
-    success:()=>[440,554,659].forEach((f,i)=>voice('sine',f,f,.38,.11,i*.085))
+    film:()=>{ tap(.68); impact(.017,.86); bloom(.045,.09); },
+    cut:()=>{ tap(.88); impact(.012,.48); },
+    focus:()=>{ tap(1.16,.75); voice('sine',680,880,.095,.088,.018); },
+    close:()=>{ tap(.77,.82); voice('sine',330,165,.14,.12); },
+    shuffle:()=>[0,.049,.106].forEach((t,i)=>tap(.82+i*.25,.85,t)),
+    success:()=>{ tap(); bloom(.025,.14); }
   };
   let last=-Infinity;
-  function cue(name, gap=.065) {
+  function cue(name, gap=.038) {
     if(!enabled || !ctx || ctx.state!=='running' || playingFilm() || ctx.currentTime-last<gap)return;
     last=ctx.currentTime;
     sounds[name]();
@@ -99,16 +122,34 @@
     if(intro?.open && ctx)ctx.resume().then(()=>{if(intro.open)cue('light')}).catch(()=>{});
   }
   for(const event of ['pointerdown','keydown','touchend'])document.addEventListener(event,unlock,{capture:true,passive:true});
+  // Only intentional pointer entries on controls, never images passing under a scroll.
+  let lastScroll=-Infinity;
+  document.addEventListener('scroll',()=>{lastScroll=performance.now()},true);
+  document.addEventListener('pointerover',e=>{
+    if(e.pointerType!=='mouse'||e.buttons||performance.now()-lastScroll<180)return;
+    const control=e.target.closest('nav a,.cuts button,.gallery-actions button,.menu-toggle,.pill-link,.film-card a');
+    if(control && !control.contains(e.relatedTarget))cue('tick',.16);
+  });
+  document.addEventListener('keydown',e=>{
+    if(!e.repeat && ['ArrowLeft','ArrowRight'].includes(e.key) &&
+      document.querySelector('#lightbox[open],#gallery-dialog[open]'))cue('switch');
+  });
   document.addEventListener('click',e=>{
     const target=e.target.closest('a,button,.viewer-stage img,.media-stage img');
-    if(!target || target.closest('.sound-switch,[data-video],.film-card') || target.id==='replay-intro')return;
-    if(target.closest('.gallery-card,[data-photo]'))cue('shutter');
-    else if(target.matches('#shuffle,#grid-mode,#floating-mode'))cue('shuffle');
+    if(!target || target.closest('.sound-switch') || target.id==='replay-intro')return;
+    if(target.closest('[data-video],.film-card'))cue('film',0);
+    else if(target.matches('#playback,.cuts button'))cue('cut',0);
+    else if(target.closest('.gallery-card,[data-photo]'))cue('shutter',0);
+    else if(target.matches('.menu-toggle,#motion,#fullscreen,#prev-photo,#next-photo,#previous-media,#next-media'))cue('switch',0);
+    else if(target.matches('#shuffle,#grid-mode,#floating-mode'))cue('shuffle',0);
     else if(target.matches('#zoom,#zoom-media,img'))cue('focus');
-    else if(!target.matches('#close-media,#close-photo'))cue('click');
+    else if(!target.matches('#close-media,#close-photo'))cue('click',0);
   },true);
   intro?.addEventListener('toggle',()=>{if(intro.open)cue('light')});
-  document.querySelectorAll('#lightbox,#gallery-dialog').forEach(d=>d.addEventListener('close',()=>cue('close')));
+  document.querySelectorAll('#lightbox,#gallery-dialog,#video-dialog').forEach(d=>d.addEventListener('close',()=>cue('close')));
+  document.querySelector('#demo-form')?.addEventListener('focusin',e=>{
+    if(e.target.matches('input:not([tabindex="-1"]),textarea'))cue('tick',.12);
+  });
   const form=document.querySelector('#demo-status');
   if(form)new MutationObserver(()=>{if(form.textContent&&!form.dataset.error)cue('success')}).observe(form,{childList:true});
   // Sound only on meaningful transitions, never on every scroll event.
@@ -118,7 +159,7 @@
     rail.addEventListener('scroll',()=>{
       if(rail.children.length<2)return;
       const next=Math.round(rail.scrollLeft/(rail.children[1].offsetLeft-rail.children[0].offsetLeft));
-      if(next!==index){index=next;cue('click',.19)}
+      if(next!==index){index=next;cue('tick',.19)}
     },{passive:true});
   }
   const skills=new MutationObserver(changes=>{
