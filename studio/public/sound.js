@@ -59,10 +59,8 @@
     light:()=>{
       sounds.shutter();
       voice('sine',86,130,.8,.2,.12,.12);
-      voice('air',240,2250,.82,.26,.09,.19);
       voice('sine',659,659,.64,.059,.23);
     },
-    sweep:()=>voice('air',380,1560,.46,.34,0,.12),
     focus:()=>voice('sine',370,650,.13,.11),
     close:()=>voice('sine',520,230,.14,.13),
     shuffle:()=>[0,.055,.115].forEach((t,i)=>voice('air',3200-i*440,650,.14,.34,t)),
@@ -114,10 +112,6 @@
   const form=document.querySelector('#demo-status');
   if(form)new MutationObserver(()=>{if(form.textContent&&!form.dataset.error)cue('success')}).observe(form,{childList:true});
   // Sound only on meaningful transitions, never on every scroll event.
-  const observer=new IntersectionObserver(entries=>{
-    for(const entry of entries)if(entry.isIntersecting && scrollY>40)cue('sweep',.85);
-  },{rootMargin:'-25% 0px -35% 0px'});
-  document.querySelectorAll('.campaign,#work .work-window,#film,#services,.web-section,#demo').forEach(el=>observer.observe(el));
   const rail=document.querySelector('.photo-grid');
   if(rail){
     let index=0;
