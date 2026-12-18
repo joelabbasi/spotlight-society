@@ -1,6 +1,6 @@
 # Live gallery
 
-The source is the publicly shared Drive folder `1Z80OtvvGuXiz9U2mYhVg8sPtFkGDIwjj`.
+The source is the publicly shared Drive folder `1F3uVoKo2jGskFgXxl0j-wIO-GkjubZyv`.
 
 The site reads Google's public embedded-folder listing on the server. It does not store account credentials, require visitors to sign in, or use a build-time copy of the media list. The feed is revalidated at most every 60 seconds per server instance. The gallery checks again every 60 seconds while visible, when returning to the tab, and when Refresh is clicked. Short-lived image responses may be cached for five minutes.
 

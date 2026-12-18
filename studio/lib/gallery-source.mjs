@@ -1,5 +1,5 @@
 import { mediaTitle } from './media-titles.mjs';
-export const FOLDER_ID = '1Z80OtvvGuXiz9U2mYhVg8sPtFkGDIwjj';
+export const FOLDER_ID = '1F3uVoKo2jGskFgXxl0j-wIO-GkjubZyv';
 export const FOLDER_URL = `https://drive.google.com/drive/folders/${FOLDER_ID}`;
 const MAX_BYTES = 2_000_000;
 const FRESH_MS = 60_000;
@@ -23,12 +23,13 @@ export function parseFolder(html) {
     const id = entry.match(/id="entry-([\w-]+)"/)?.[1];
     const name = entry.match(/class="flip-entry-title">([\s\S]*?)<\/div>/)?.[1];
     const image = entry.match(/class="flip-entry-thumb"><img\s+src="([^"]+)"/)?.[1];
-    const kind = /alt="Video"|type\/video\//.test(entry) ? 'video' : /alt="Image"|type\/image\//.test(entry) ? 'image' : null;
+    const googleImage = entry.includes("/type/application/vnd.google-apps.pic");
+    const kind = /alt="Video"|type\/video\//.test(entry) ? 'video' : googleImage || /alt="Image"|type\/image\//.test(entry) ? 'image' : null;
     if(!id || !name || !image || !kind || seen.has(id) || !/^[\w-]{10,100}$/.test(id)) continue;
     const thumbnail = new URL(decode(image));
     if (thumbnail.protocol !== 'https:' || !thumbnail.hostname.endsWith('.googleusercontent.com')) continue;
     seen.add(id);
-    items.push({ id, name: decode(name.replace(/<[^>]*>/g,'')).trim(), kind, thumbnail: thumbnail.href.replace(/=s\d+(?:-[\w-]+)?$/, '=s900'), url: `https://drive.google.com/file/d/${id}/view` });
+    items.push({ id, name: decode(name.replace(/<[^>]*>/g,'')).trim(), kind, thumbnail: thumbnail.href.replace(/=s\d+(?:-[\w-]+)?$/, '=s900'), url: googleImage ? `https://docs.google.com/images/d/${id}/edit` : `https://drive.google.com/file/d/${id}/view` });
     if(items.length >= 1000) break;
   }
   return items;

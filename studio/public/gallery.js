@@ -2,10 +2,10 @@ const $=s=>document.querySelector(s);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const canvas=$('#gallery-canvas'), notice=$('#gallery-notice');
 const modal=$('#gallery-dialog'), stage=$('#media-stage');
-let items=[], selected=0, activeTrigger=null, isGrid=reduced.matches, busy=false;
+let items=[], selected=0, activeTrigger=null, isGrid=true, busy=false;
 const title=item=>item.title||cleanTitle(item.name);
 const cleanTitle=name=>name.replace(/^Copy of\s+/i,'').replace(/\.(mp4|mov|m4v|webm|jpe?g|png|webp|heic)$/i,'').trim()||name;
-function tell(message,error=false){notice.replaceChildren(document.createTextNode(message));notice.hidden=false;if(error){const a=document.createElement('a');a.href='https://drive.google.com/drive/folders/1Z80OtvvGuXiz9U2mYhVg8sPtFkGDIwjj';a.target='_blank';a.rel='noopener noreferrer';a.textContent=' Open the collection in Drive ↗';notice.append(a);}}
+function tell(message,error=false){notice.replaceChildren(document.createTextNode(message));notice.hidden=false;if(error){const a=document.createElement('a');a.href='https://drive.google.com/drive/folders/1F3uVoKo2jGskFgXxl0j-wIO-GkjubZyv';a.target='_blank';a.rel='noopener noreferrer';a.textContent=' Open the collection in Drive ↗';notice.append(a);}}
 function setMode(grid){
   isGrid=grid;
   document.body.classList.toggle('grid-view',grid);
@@ -14,14 +14,14 @@ function setMode(grid){
 }
 $('#grid-mode').onclick=()=>setMode(true);
 $('#floating-mode').onclick=()=>setMode(false);
-reduced.addEventListener('change',()=>setMode(reduced.matches));
+reduced.addEventListener('change',()=>{if(reduced.matches)setMode(true)});
 function render(){
   const fragment=document.createDocumentFragment();
   items.forEach((item,index)=>{
     const card=document.createElement('figure');
     card.className='gallery-card';
     const link=document.createElement('a');link.href=item.url;link.setAttribute('aria-label',`Open ${item.kind==='video'?'film':'photograph'}: ${title(item)}`);
-    const img=document.createElement('img');img.src=({'1J8g8WqQYvvXrL7Ohqoed3-GGYuafxELx':'/assets/cut2.webp','1a4127ZMkk4qZcO0fQ-Enb2F5quVyCndS':'/assets/cut1.webp','1EoMD5NMbWUdj3Rem5wAoa7XH3Sjf5bSd':'/assets/cut3.webp'})[item.id]||item.thumbnail;img.alt=title(item);img.width=900;img.height=600;img.loading=index<12?'eager':'lazy';img.draggable=false;img.addEventListener('error',()=>card.classList.add('poster-error'));link.append(img);
+    const img=document.createElement('img');img.src=item.thumbnail;img.alt=title(item);img.width=900;img.height=600;img.loading=index<12?'eager':'lazy';img.draggable=false;img.addEventListener('error',()=>card.classList.add('poster-error'));link.append(img);
     const icon=document.createElement('span');icon.className='gallery-play';icon.textContent=item.kind==='video'?'▶':'↗';icon.setAttribute('aria-hidden','true');link.append(icon);
     link.addEventListener('click',e=>{if(!modal.showModal)return;e.preventDefault();openMedia(index,link);});
     const caption=document.createElement('figcaption');caption.className='gallery-caption';const name=document.createElement('span');name.textContent=title(item);const number=document.createElement('span');number.textContent=`${item.kind==='video'?'FILM':'PHOTO'} / ${String(index+1).padStart(2,'0')}`;caption.append(name,number);card.append(link,caption);fragment.append(card);
