@@ -87,8 +87,8 @@ export async function character(article, index, redraw) {
     time.value=t ? t*1.65+index*2.2 : 0;
     gaze=t?gaze+(aim-gaze)*.18:0;
     const turn=p*2*Math.PI;
-    const sweep=turn-.36*Math.sin(turn*2)+(index?-1:1)*.22*Math.sin(turn);
-    pivot.rotation.y=-Math.PI/2+offset+(index?-1:1)*sweep+gaze;
+    const sweep=turn-.36*Math.sin(turn*2)+(index%2?-1:1)*.22*Math.sin(turn);
+    pivot.rotation.y=-Math.PI/2+offset+(index%2?-1:1)*sweep+gaze;
     key.position.x=2+Math.sin(turn)*3;
     rim.intensity=3.2+Math.sin(turn)**2*2;
     if (t) pivot.rotation.z=.012*Math.sin(time.value);

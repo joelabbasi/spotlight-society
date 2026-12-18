@@ -5,7 +5,7 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const small=matchMedia('(max-height:539px)');
 let paused=reduce.matches||small.matches, frame=0, active=true, last=0;
 const renderers=[];
-const beats=[[0,.24,.58],[0,.14,.38,.67,.86]];
+const beats=[[0,.24,.58],[0,.14,.38,.67,.86],[0]];
 let progress=0, previous=0;
 function redraw(){
   if (!frame && active && !document.hidden) frame=requestAnimationFrame(draw);
@@ -21,7 +21,7 @@ function draw(now){
   const p=progress;
   stage.style.setProperty('--p',p);
   articles.forEach((article,i)=>{
-    const phase=(i?-1:1)*Math.sin(p*Math.PI*4);
+    const phase=(i%2?-1:1)*Math.sin(p*Math.PI*4);
     article.style.setProperty('--beam',phase*10+'deg');
     article.style.setProperty('--pool',1+phase*.25);
     article.style.setProperty('--shift',phase*9+'px');
@@ -61,7 +61,7 @@ try {
 } catch {
   paused=true;
   sync();
-  hint.textContent='Memo & Joe';
+  hint.textContent='Memo, Joe & Martin';
   motion.hidden=true;
   document.body.classList.add('still');
 }
