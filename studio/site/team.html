@@ -16,21 +16,23 @@
   <nav aria-label="Studio"><a href="/">Studio</a><a href="/gallery/">Gallery</a><a href="/#demo">Book a demo ↗</a></nav>
 </header>
 <main>
-  <h1>Behind the <em>lens.</em></h1>
-  <div class="duo">
-    <button data-person="mina" aria-label="Meet Mina in 3D" aria-haspopup="dialog">
-      <img src="/assets/mina.webp" alt="Mina with a camera on a gimbal">
-      <span>Mina</span><b>View in 3D ↗</b>
-    </button>
-    <button data-person="joe" aria-label="Meet Joe in 3D" aria-haspopup="dialog">
-      <img src="/assets/joe.webp" alt="Joe with headphones and a cinema rig">
-      <span>Joe</span><b>View in 3D ↗</b>
-    </button>
+  <div class="stage">
+    <h1>Behind the <em>lens.</em></h1>
+    <div class="cast">
+      <article data-person="memo">
+        <h2>Memo</h2>
+        <div class="model"><img src="/assets/memo.webp" alt="Memo with his camera"></div>
+        <ul><li>Websites</li><li>Editing</li><li>Filming</li></ul>
+      </article>
+      <article data-person="joe">
+        <h2>Joe</h2>
+        <div class="model"><img src="/assets/joe.webp" alt="Joe with his camera rig"></div>
+        <ul><li>Planning</li><li>Filming</li><li>Editing</li><li>Directing</li><li>Marketing</li></ul>
+      </article>
+    </div>
+    <div class="controls"><span id="hint">Scroll to turn ↓</span><button id="motion">Pause motion</button></div>
+    <div class="track"></div>
   </div>
 </main>
-<dialog aria-labelledby="name">
-  <button id="close" aria-label="Close viewer" autofocus>✕</button>
-  <div id="stage"></div>
-  <div class="info"><h2 id="name"></h2><p role="status"></p><button id="switch"></button></div>
-</dialog>
+<footer><a href="/gallery/">See our work ↗</a><a href="/#demo">Book a demo ↗</a></footer>
 </body></html>

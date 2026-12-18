@@ -11,7 +11,7 @@ const homepage = (await readFile(`${root}site/home.html`, 'utf8')).replaceAll('h
 await writeFile(`${output}/index.html`, homepage);
 await mkdir(`${output}/team`, { recursive: true });
 await cp(`${root}site/team.html`, `${output}/team/index.html`);
-await cp(`${root}node_modules/@google/model-viewer/dist/model-viewer.min.js`, `${output}/team/viewer.js`);
+await build({ entryPoints: [root+'site/characters.js'], outfile: output+'/team/characters.js', bundle: true, minify: true, format: 'esm', target: 'es2022' });
 await cp(`${root}site/gallery.html`, `${output}/gallery/index.html`);
 await writeFile(`${output}/404.html`, '<!doctype html><html lang="en"><meta charset="utf-8"><title>Page not found — Spotlight Society</title><body><h1>Page not found</h1><a href="/">Back to Spotlight Society</a></body></html>');
 await build({ entryPoints: [`${root}worker/pages.mjs`], outfile: `${output}/_worker.js`, bundle: true, format: 'esm', platform: 'browser', target: 'es2022' });

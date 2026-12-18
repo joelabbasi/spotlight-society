@@ -1,47 +1,50 @@
-const modal = document.querySelector('dialog');
-const stage = document.querySelector('#stage');
-const message = modal.querySelector('p');
-const swap = document.querySelector('#switch');
-const people = [...document.querySelectorAll('[data-person]')];
-const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-let current;
-async function show(person) {
-  current = person;
-  const id = person.dataset.person;
-  const name = person.querySelector('span').textContent;
-  document.querySelector('#name').textContent = name;
-  swap.textContent = id === 'joe' ? 'Meet Mina →' : 'Meet Joe →';
-  message.textContent = 'Loading 3D character…';
-  const model = document.createElement('model-viewer');
-  stage.replaceChildren(model);
-  function fallback() {
-    if (!model.isConnected) return;
-    stage.replaceChildren(person.querySelector('img').cloneNode());
-    message.textContent = '3D unavailable on this device.';
+const main=document.querySelector('main'), stage=main.querySelector('.stage');
+const articles=[...main.querySelectorAll('article')];
+const motion=document.querySelector('#motion'),hint=document.querySelector('#hint');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const small=matchMedia('(max-height:539px)');
+let paused=reduce.matches, frame=0, active=true, last=0;
+const renderers=[];
+const tags=[...document.querySelectorAll('li')];
+function redraw(){
+  if (!frame && active && !document.hidden) frame=requestAnimationFrame(draw);
+}
+function draw(now){
+  frame=0;
+  const run=main.offsetHeight-stage.offsetHeight;
+  const p=run<=0||paused?0:Math.min(1,Math.max(0,scrollY/run));
+  stage.style.setProperty('--p',p);
+  tags.forEach((el,i)=>el.classList.toggle('shown',paused||small.matches||run<=0||p>=[0,.28,.59,0,.17,.39,.63,.82][i]));
+  if (now-last>30 || paused) {
+    renderers.forEach(render=>render(p,paused?0:now/1000));
+    last=now;
   }
-  model.addEventListener('error', fallback);
-  model.addEventListener('load', () => {
-    if (model.isConnected) message.textContent = 'Drag to rotate · Pinch to zoom';
-  });
-  model.setAttribute('alt',name + ' with camera equipment');
-  model.setAttribute('camera-controls',''); model.setAttribute('camera-orbit','90deg 86deg 92%');
-  model.setAttribute('interaction-prompt','none');
-  model.setAttribute('poster',person.querySelector('img').src);
-  if (!reduced.matches) model.setAttribute('auto-rotate','');
-  model.setAttribute('rotation-per-second','12deg');
-  model.setAttribute('src','/assets/' + id + '.glb');
-  if (!modal.open) modal.showModal();
-  try { await import('/team/viewer.js'); } catch { fallback(); }
+  if (!paused && renderers.length) redraw();
 }
-for (const button of people) {
-  button.onclick = () => show(button);
-  button.onpointermove = e => {
-    if (reduced.matches) return;
-    const r = button.getBoundingClientRect();
-    button.style.setProperty('--x', (e.clientX-r.left)/r.width*100+'%');
-    button.style.setProperty('--y', (e.clientY-r.top)/r.height*100+'%');
-  };
+function sync(){
+  document.body.classList.toggle('running',!paused);
+  motion.textContent=paused?'Play motion':'Pause motion';
+  hint.textContent=paused||small.matches?'Drag to rotate':'Scroll to turn ↓';
+  redraw();
 }
-swap.onclick = () => show(people.find(p => p !== current));
-document.querySelector('#close').onclick = () => modal.close();
-modal.onclose = () => stage.replaceChildren();
+motion.onclick=()=>{paused=!paused;sync()};
+reduce.onchange=()=>{paused=reduce.matches;sync()};
+small.onchange=sync;
+addEventListener('scroll',redraw,{passive:true});
+addEventListener('resize',redraw);
+document.addEventListener('visibilitychange',redraw);
+new IntersectionObserver(([entry])=>{active=entry.isIntersecting;redraw()}).observe(stage);
+sync();
+try {
+  const {character}=await import('/team/characters.js');
+  await Promise.all(articles.map(async (article,index)=>{
+    renderers.push(await character(article,index,redraw));
+    redraw();
+  }));
+} catch {
+  paused=true;
+  sync();
+  hint.textContent='Team portraits';
+  motion.hidden=true;
+  document.body.classList.add('still');
+}
