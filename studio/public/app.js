@@ -58,9 +58,9 @@ function updateHero() {
   heroFrame = 0;
   updateStrip();
   if (reducedMotion.matches) { hero.style.removeProperty('--travel'); hero.style.removeProperty('--hero-scale'); hero.style.removeProperty('--hero-radius'); return; }
-  const progress = Math.min(1, Math.max(0, scrollY / Math.max(1, hero.parentElement.offsetHeight - hero.offsetHeight)));
+  const progress = Math.min(1, Math.max(0, scrollY / (innerHeight * .45)));
   hero.style.setProperty('--travel', progress);
-  hero.style.setProperty('--hero-scale', String(1 - progress ** 2 * .28));
+  hero.style.setProperty('--hero-scale', String(1 - progress * .16));
   hero.style.setProperty('--hero-radius', `${progress * 42}px`);
 }
 function queueScene() {
@@ -72,7 +72,7 @@ addEventListener('resize', () => { closeMenu(); updateHero(); });
 const reel = $('#reel'), playback = $('#playback'), cuts = $$('.cuts button');
 let playing = !reducedMotion.matches && !navigator.connection?.saveData;
 let inView = true;
-let reelReady, scrub = false;
+let reelReady;
 // Pages may serve the whole MP4 without range support. A local blob keeps every cut seekable.
 function loadReel() {
   return reelReady ??= fetch('/assets/reel.mp4').then(response => {
@@ -83,18 +83,18 @@ function loadReel() {
   }).catch(() => { reel.src = '/assets/reel.mp4'; });
 }
 function syncReel() {
-  if (scrub || !playing || !inView || document.hidden || welcome.open) return reel.pause();
+  if (!playing || !inView || document.hidden || welcome.open) return reel.pause();
   if (!reel.src) return loadReel().then(syncReel);
   reel.play().catch(error => {
     if (error.name !== 'AbortError') playing = false;
   });
 }
 function playbackLabel() {
-  playback.textContent = !scrub && reel.paused ? '▶' : 'Ⅱ';
-  playback.setAttribute('aria-label', !scrub && reel.paused ? 'Play reel' : 'Pause reel');
+  playback.textContent = reel.paused ? '▶' : 'Ⅱ';
+  playback.setAttribute('aria-label', reel.paused ? 'Play reel' : 'Pause reel');
 }
 reel.onplay = reel.onpause = playbackLabel;
-playback.onclick = () => { playing = !scrub && reel.paused; scrub = false; syncReel(); playbackLabel(); };
+playback.onclick = () => { playing = reel.paused; syncReel(); };
 cuts.forEach(button => button.onclick = async () => {
   await loadReel();
   reel.preload = 'auto';
@@ -114,7 +114,7 @@ syncReel();
 const rail = $('.photo-grid');
 const work = $('#work');
 const sceneMode = matchMedia('(min-height:520px) and (prefers-reduced-motion:no-preference)');
-let run = 0, previousPosition = -1, lastSeek = -1;
+let run = 0, previousPosition = -1;
 function measureStrip() {
   run = sceneMode.matches ? Math.round((rail.scrollWidth - rail.clientWidth) * .82) : 0;
   work.style.setProperty('--run', run + 'px');
@@ -128,21 +128,9 @@ function updateStrip() {
     rail.scrollLeft = position / run * (rail.scrollWidth - rail.clientWidth);
     previousPosition = position;
   }
-  const distance = hero.parentElement.offsetHeight - hero.offsetHeight;
-  const active = sceneMode.matches && playing && scrollY > 4 && scrollY < distance;
-  if (active && reel.readyState >= 1 && Number.isFinite(reel.duration)) {
-    if (!scrub) { scrub = true; reel.pause(); playbackLabel(); }
-    const t = scrollY / distance * (reel.duration - .08);
-    if (Math.abs(t - lastSeek) > .055) { reel.currentTime = t; lastSeek = t; }
-  } else if (!active && scrub) {
-    scrub = false;
-    lastSeek = -1;
-    syncReel();
-  }
 }
 sceneMode.addEventListener('change', measureStrip);
 window.addEventListener('resize', measureStrip);
-reel.addEventListener('loadedmetadata', queueScene);
 measureStrip();
 // Mouse flicks settle at the nearest projected frame. Touch uses native inertia.
 let start, moved = false, historyX = [], glide;

@@ -124,11 +124,6 @@ body{--lime:#d8ed9a;--forest:#0e3528}
 @media(prefers-reduced-motion:reduce){#header,.cuts button{transition:none}}
 
 @media(prefers-reduced-motion:no-preference) and (min-height:520px){
-  #home{height:205svh}
-  #home .mast h1{transform:translateY(calc(var(--travel,0)*-18vh)) scale(calc(1 + var(--travel,0)*.48));opacity:clamp(0,1.1 - var(--travel,0)*2.1,1)}
-  #home .mast h1 em{transform:translate(calc(var(--travel,0)*-36vw),calc(var(--travel,0)*26vh))}
-  #home .mast p{opacity:calc(1 - var(--travel,0)*3)}
-  #home .veil{opacity:calc(1 - var(--travel,0)*.64)}
   #work{height:calc(100svh + var(--run,0px));padding-block:0}
   .work-window{position:sticky;top:0;height:100svh;display:flex;flex-direction:column;justify-content:center}
   #work .section-top{margin-bottom:3svh}
