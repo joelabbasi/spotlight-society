@@ -1,0 +1,21 @@
+button.sound-switch{
+ position:fixed;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:19;
+ display:flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 15px;
+ background:#06291eeb;color:#fff;border:1px solid #eaffcf44;border-radius:32px;
+ backdrop-filter:blur(14px);font:500 12px Studio,Arial,sans-serif;letter-spacing:0;
+ box-shadow:0 4px 20px #00170d24;transition:transform .25s ease;
+}
+.sound-switch[aria-pressed=true]{color:#d8ed9a}
+.sound-switch:focus-visible{outline:3px solid #c9ef81;outline-offset:3px}
+.sound-switch:active{transform:scale(.94)}
+.sound-switch svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#welcome .sound-switch{bottom:auto;top:calc(18px + env(safe-area-inset-top))}
+body:has(.cast)>.sound-switch{right:50%;transform:translateX(50%);bottom:calc(2svh + env(safe-area-inset-bottom))}
+body:has(.menu-toggle[aria-expanded=true])>.sound-switch{visibility:hidden}
+@media(max-width:760px){
+ body>.sound-switch{width:44px;padding:0;right:10px}
+ body>.sound-switch span{display:none}
+ .gallery-foot{padding-bottom:75px}
+}
+body:has(>.sound-switch) .transport{bottom:max(5svh,calc(68px + env(safe-area-inset-bottom)))}
+body:has(.cast) .controls{padding-bottom:calc(2svh + env(safe-area-inset-bottom))}
