@@ -10,6 +10,7 @@
   <link rel="preload" href="assets/cut1.webp" as="image">
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
+  <link rel="stylesheet" href="/call.css">
   <script src="/demo.js" defer></script>
 <link rel="stylesheet" href="/frames.css"><script defer src="/frames.js"></script><link rel="stylesheet" href="/cinema.css"><script defer src="/scroll-scenes.js"></script><link rel="stylesheet" href="/sound.css"><script defer src="/sound.js"></script></head>
 <body>
@@ -34,6 +35,12 @@
         <div class="mast">
           <h1>Spotlight <em>Society</em></h1>
           <p>Marketing · Videography · Photography · Websites</p>
+          <a id="book-call" href="#demo">
+            <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="5" width="18" height="16" rx="4"/><path d="M3 10h18M8 3v4m8-4v4m-7 8 2 2 4-4"/>
+            </svg>
+            Book a call <span aria-hidden="true">↗</span>
+          </a>
         </div>
         <div class="transport">
           <button id="playback" aria-label="Play reel">▶</button>
@@ -108,6 +115,31 @@
     </section>
     <footer class="contact section-pad" id="contact"><div class="section-top"><span>(06 — YOUR NEXT PROJECT)</span><span>MARKETING / FILM / PHOTOGRAPHY / WEB</span></div><p>Got something in mind?</p><a class="contact-title" href="mailto:joe@spotlightsociety.org">Let’s make<br><em>it happen.</em><span>↗</span></a><div class="contact-details"><a href="mailto:joe@spotlightsociety.org">joe@spotlightsociety.org</a><a href="tel:+14257666239">+1 (425) 766-6239</a><a href="https://instagram.com/spotlight_society_media" target="_blank" rel="noopener noreferrer">Instagram ↗</a></div><div class="footer-bottom"><a class="wordmark" href="#home">SPOTLIGHT<span>SOCIETY</span></a><span>© 2026 SPOTLIGHT SOCIETY, LLC</span><button class="replay-intro" id="replay-intro">Replay intro ↗</button><a href="#home">Back to top ↑</a></div></footer>
   </main>
+  <dialog id="call-dialog" aria-labelledby="call-title" aria-describedby="call-info">
+    <button type="button" id="call-close" aria-label="Close booking" autofocus>×</button>
+    <h2 id="call-title">Book a <em>call.</em></h2>
+    <p id="call-info">Choose a time that works for you. We’ll email you to confirm or suggest another time.</p>
+    <form id="call-form" action="/api/demo" method="post">
+      <div class="call-when">
+        <label>Preferred date<input name="date" type="date" required></label>
+        <label>Time<input name="time" type="time" required></label>
+      </div>
+      <p id="call-zone"></p>
+      <label>Email<input name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@yourbrand.com" required></label>
+      <label>Phone number<input name="phone" type="tel" autocomplete="tel" maxlength="40" placeholder="Include your country code" required></label>
+      <label>What’s the project? <span>(optional)</span><textarea name="details" rows="2" maxlength="2500" placeholder="A campaign, a film, a new website…"></textarea></label>
+      <label class="demo-honey" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>
+      <button type="submit">Request call</button>
+      <p id="call-status" role="status" tabindex="-1"></p>
+      <div id="call-recovery" class="demo-recovery" hidden>
+        <div class="demo-recovery-actions">
+          <a id="call-email-draft" href="mailto:joe@spotlightsociety.org">Email Joe directly ↗</a>
+          <button id="call-copy-request" type="button">Copy request</button>
+        </div>
+        <p id="call-copy-status" role="status"></p>
+      </div>
+    </form>
+  </dialog>
   <dialog class="lightbox" id="lightbox" aria-label="Photograph viewer"><div class="viewer-toolbar"><span id="photo-count" aria-live="polite">01 / 04</span><div><button id="zoom" aria-label="Zoom in" aria-pressed="false">Zoom +</button><button id="fullscreen" aria-label="Enter full screen">Full screen ↗</button><button id="close-photo" aria-label="Close photograph viewer">Close ✕</button></div></div><div class="viewer-stage" id="viewer-stage"><img id="viewer-image" alt=""></div><div class="viewer-bottom"><button id="prev-photo" aria-label="Previous photograph">←</button><p id="photo-caption" aria-live="polite"></p><button id="next-photo" aria-label="Next photograph">→</button></div></dialog>
   <dialog class="video-dialog" id="video-dialog" aria-label="Film player"><div class="video-toolbar"><p id="video-title"></p><button id="close-video" aria-label="Close film player">Close ✕</button></div><div class="video-container" id="video-container"></div><p class="video-fallback">Playback unavailable? <a id="youtube-link" target="_blank" rel="noopener noreferrer">Open original film ↗</a></p></dialog>
 </body>

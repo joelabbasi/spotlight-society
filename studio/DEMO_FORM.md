@@ -2,6 +2,10 @@
 
 The homepage's `#demo` form collects email, phone and request details. It requests a conversation, not a reserved calendar appointment. The browser posts to the same-origin `/api/demo` endpoint. Cloudflare Pages validates the request, then calls the private-token-protected Google Apps Script web app in `integrations/google-contact-sender.gs`.
 
+## Homepage call widget
+
+The “Book a call” button opens a request form with a preferred date and time in the visitor’s local time zone. It uses the same endpoint and recipient as the demo form. The preferred time, time zone and optional project notes appear in the email body. The studio confirms availability manually. There is no calendar reservation or automatic invitation. The button falls back to the demo section if the browser cannot open the dialog.
+
 ## Configuration
 
 1. Save the sender source in the Google Apps Script project owned by the authorized Google sender account. Run `configureSender` and approve Google's send-mail permission. The function creates the `FORM_TOKEN` Script Property without printing it.

@@ -1,0 +1,97 @@
+.mast #book-call {
+  pointer-events:auto;
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  margin-top:clamp(18px,3.2svh,36px);
+  padding:0 21px;
+  min-height:50px;
+  border-radius:40px;
+  background:var(--lime);
+  color:var(--forest);
+  font-size:15px;
+  font-weight:500;
+  box-shadow:0 4px 22px #031b152b;
+  transition:background .2s,transform .35s var(--ease);
+}
+#book-call span {font-size:18px;transition:transform .35s var(--ease)}
+#book-call:hover {background:var(--paper)}
+#book-call:hover span {transform:translate(2px,-2px)}
+#book-call:active {transform:scale(.96)}
+@media(max-height:660px) {
+  #home .mast h1 {font-size:min(19vw,17svh);margin-bottom:3svh}
+  .mast #book-call {margin-top:14px;min-height:44px}
+}
+@media(max-height:510px) {
+  #home .mast {bottom:56px}
+  #home .mast h1 {font-size:min(17vw,14svh)}
+}
+body:has(#call-dialog[open]) {overflow:hidden}
+#call-dialog {
+  background:var(--paper);
+  color:var(--forest);
+  width:min(490px,calc(100% - 24px));
+  max-height:calc(100dvh - 28px);
+  border-radius:28px;
+  padding:clamp(22px,5vw,36px);
+  overscroll-behavior:contain;
+}
+#call-dialog::backdrop {background:#031c15ad;backdrop-filter:blur(10px)}
+@media(prefers-reduced-motion:no-preference) {
+  #call-dialog[open] {animation:call-in .38s var(--ease)}
+  @keyframes call-in {from{opacity:0;transform:translateY(18px) scale(.97)}}
+}
+#call-close {
+  position:absolute;top:14px;right:14px;
+  width:44px;height:44px;border-radius:50%;
+  background:#0e35280c;font:26px/1 Arial,sans-serif;
+}
+#call-dialog :focus-visible {outline:2px solid var(--forest);outline-offset:3px}
+#call-title {font-size:clamp(36px,10vw,62px);line-height:1;letter-spacing:-.065em}
+#call-title em {letter-spacing:-.075em}
+#call-info,#call-status {font-size:15px;line-height:1.45;text-wrap:pretty}
+#call-info {margin:14px 0 24px}
+#call-form {display:grid;grid-template-columns:minmax(0,1fr);gap:17px}
+.call-when {display:grid;grid-template-columns:1.2fr 1fr;gap:12px}
+#call-form label {font-size:13px;font-weight:500;min-width:0;display:block}
+#call-zone,#call-form label span {color:#52665d;font-size:12px;font-weight:400}
+#call-zone {margin-top:-10px}
+#call-form input,#call-form textarea {
+  display:block;
+  width:100%;min-width:0;margin-top:6px;
+  padding:10px 12px;
+  color:var(--forest);background:#fff9;
+  border:1px solid #0e352837;
+  border-radius:11px;
+  font:400 16px/1.35 Studio,Helvetica,Arial,sans-serif;
+}
+#call-form input {height:46px}
+#call-form input::-webkit-date-and-time-value {text-align:left}
+#call-form textarea {resize:vertical}
+#call-form [type=submit] {
+  border-radius:36px;background:var(--forest);color:var(--lime);
+  min-height:50px;font-size:16px;
+  transition:transform .3s var(--ease);
+}
+#call-form [type=submit]:after {content:' ↗';padding-left:8px}
+#call-form [type=submit]:active {transform:scale(.98)}
+#call-form [type=submit]:disabled {opacity:.7;cursor:wait}
+#call-status:empty,#call-copy-status:empty {display:none}
+#call-status {border-radius:14px;padding:16px;background:var(--lime)}
+#call-status[data-error] {background:#f9ded4;color:#792910}
+#call-form.sent > :not(#call-status) {display:none}
+#call-recovery {padding:0;border:none}
+#call-recovery .demo-recovery-actions {margin:0;gap:10px}
+@media(max-width:370px) {
+  #call-dialog {padding:19px}
+  #call-close {right:8px;top:13px}
+  #call-form input {padding-inline:6px}
+}
+@media(max-height:650px) {
+  #call-dialog {padding-block:18px}
+  #call-title {font-size:36px}
+  #call-info {margin:10px 0 14px;font-size:14px}
+  #call-form {gap:12px}
+  #call-zone {margin-top:-5px}
+  #call-form textarea {height:54px}
+}

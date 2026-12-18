@@ -72,3 +72,21 @@ test('daily cap fails safely, and send failures do not record success',()=>{
   assert.equal(failing.post({...fields,token:'test-only'}).code,'delivery_unavailable');
   assert.equal(failing.stored.has('sent_'+fields.requestId),false);
 });
+
+test('call preferences and time zone reach Joe unchanged, once per request', async () => {
+  const instance = sender();
+  const details = 'Call request\nPreferred time: Friday, May 17, 2030 at 2:30 PM EDT (America/New_York)\n\nSpring photoshoot';
+  const deliver = async (url, options) => {
+    assert.equal(url, endpoint);
+    return Response.json(instance.post(JSON.parse(options.body)));
+  };
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const response = await submitDemo(request({details}), deliver, {url:endpoint, token:'test-only'});
+    assert.equal((await response.json()).ok, true);
+  }
+  assert.equal(instance.messages.length, 1);
+  const [message] = instance.messages;
+  assert.equal(message.to, 'joe@spotlightsociety.org');
+  assert.equal(message.replyTo, fields.email);
+  assert.ok(message.body.endsWith(details));
+});
