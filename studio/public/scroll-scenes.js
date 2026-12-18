@@ -28,6 +28,30 @@
       el.style.setProperty('--open',open);
     };
   });
+  const work=document.querySelector('#work');
+  // Expand the wall before the browser tries to focus a magnified, offscreen print.
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Tab')work.classList.add('keyboard-wall');
+    if(['PageUp','PageDown','Home','End','ArrowUp','ArrowDown',' '].includes(event.key)){
+      work.classList.remove('keyboard-wall');
+    }
+  });
+  for(const type of ['wheel','touchmove']){
+    addEventListener(type,()=>work.classList.remove('keyboard-wall'),{passive:true});
+  }
+  scene('#work',1.65,el=>{
+    const center=el.querySelector('.spotlight-print');
+    // Measure the unscaled print. Include its rim and curved corners in the overscan.
+    const fill=1.08*Math.max(el.clientWidth/center.clientWidth,el.clientHeight/center.clientHeight);
+    return p=>{
+      const reveal=ease((p-.075)/.82);
+      // Equal changes in log scale feel like a continuous camera move.
+      el.style.setProperty('--magnification',Math.pow(fill,1-reveal));
+      el.style.setProperty('--title',1-ease((p-.05)/.24));
+      el.style.setProperty('--gallery',ease((p-.76)/.16));
+      el.classList.toggle('wall-open',p>.84);
+    };
+  });
   scene('#film',1.1,el=>{
     const cards=[...el.querySelectorAll('.film-card')];
     const mobile=cards[0].offsetTop!==cards[1].offsetTop;

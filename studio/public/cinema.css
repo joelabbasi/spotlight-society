@@ -34,12 +34,6 @@ body{--lime:#d8ed9a;--forest:#0e3528}
 .pour{position:relative}
 .pour img{width:100%;height:78svh;object-fit:cover}
 .pour img+img{position:absolute;bottom:-6%;left:-10%;width:38%;height:42%;border:6px solid var(--forest)}
-#work .photo-grid{display:flex;overflow-x:auto;margin-inline:calc(-1 * var(--pad));padding:0 var(--pad) 28px;gap:2vw;scrollbar-width:thin}
-#work .photo-card{flex:none;margin:0;width:min(48vw,80vh)}
-#work .photo-card:nth-child(even){width:min(32vw,53vh)}
-#work .image-wrap{height:min(43vw,70vh);aspect-ratio:auto}
-#work .photo-card a{cursor:grab}
-#work .photo-card a:active{cursor:grabbing}
 .web-section{background:var(--lime)}
 .web-section .browser-demo{position:relative;overflow:visible}
 .phone{position:absolute;right:-4%;bottom:-5%;height:78%;aspect-ratio:9/19;border:6px solid #171717;border-radius:2vw;background:linear-gradient(#0006,transparent),url(/assets/sea-small.webp) center/cover;color:white;font:italic 3vw/.9 Georgia;text-align:center;padding-top:12%;box-shadow:0 15px 50px #0004}
@@ -64,9 +58,6 @@ body{--lime:#d8ed9a;--forest:#0e3528}
 .pitch p{width:100%}
 .pour{display:block;margin:48px 0 0 8%}
 .pour img{height:54svh}
-#work .photo-card:nth-child(n){width:78vw}
-#work .image-wrap{height:99vw}
-#work .photo-grid{gap:16px}
 .phone{font-size:6vw;border-radius:20px;border-width:4px}
 }
 #header:has(nav.open){backdrop-filter:none;transform:none}
@@ -94,7 +85,7 @@ body{--lime:#d8ed9a;--forest:#0e3528}
 #playback{background:var(--lime);color:var(--forest)}
 #home .cuts{padding:5px 7px;border-radius:16px;background:#06261955;border:1px solid #edffda44;backdrop-filter:blur(16px) saturate(140%)}
 #home .cuts img{border-radius:7px}
-.film-image,#work .image-wrap,.pour img{border-radius:16px}
+.film-image,.pour img{border-radius:16px}
 #home button:focus-visible,#home a:focus-visible{outline:3px solid white;outline-offset:4px}
 @media(max-width:420px){#home .cuts{padding:2px 4px}.transport{gap:6px}.cuts button{width:10.6vw}}
 @media(prefers-reduced-motion:no-preference){
@@ -110,28 +101,18 @@ body{--lime:#d8ed9a;--forest:#0e3528}
   #home button:active,.down:active,#navigation a:last-child:active,.pill-link:active{scale:.93;transition-duration:80ms}
   .cuts img{transition:opacity .25s}
   @supports(animation-timeline:view()){
-    .pour img+img,.film-image,#work .photo-card img,.browser-demo .demo-content img{
+    .pour img+img,.film-image,.browser-demo .demo-content img{
       animation:drift linear both;animation-timeline:view()
     }
     .film-image{animation-name:open-frame;animation-range:entry 0% cover 40%}
-    #work .photo-card img{animation-name:pan;animation-timeline:view(inline)}
     .browser-demo .demo-content img{animation-name:open-frame;animation-range:entry 0% cover 35%}
     @keyframes drift{from{translate:0 23%}to{translate:0 -18%}}
-    @keyframes pan{from{scale:1.14;translate:-5% 0}to{scale:1.14;translate:5% 0}}
     @keyframes open-frame{from{clip-path:inset(12% 15% round 36px)}to{clip-path:inset(0 round 0px)}}
   }
 }
 @media(prefers-reduced-motion:reduce){#header,.cuts button{transition:none}}
 
 @media(prefers-reduced-motion:no-preference) and (min-height:520px){
-  #work{height:calc(100svh + var(--run,0px));padding-block:0}
-  .work-window{position:sticky;top:0;height:100svh;display:flex;flex-direction:column;justify-content:center}
-  #work .section-top{margin-bottom:3svh}
-  #work .section-title{margin-bottom:2svh}
-  #work .section-title h2{font-size:min(12vw,11svh)}
-  #work .gallery-page-link{margin:0 0 3svh;align-self:flex-start}
-  #work .image-wrap{height:min(54svh,90vw)}
-  #work .photo-grid{padding-bottom:12px;flex-shrink:0}
   @supports(animation-timeline:view()){
     .campaign .pour img:first-child{animation:develop linear both;animation-timeline:view();animation-range:entry 0% cover 58%}
     .campaign .pitch,.web-copy{animation:slide-copy linear both;animation-timeline:view();animation-range:entry 0% cover 48%}
@@ -148,23 +129,6 @@ body{--lime:#d8ed9a;--forest:#0e3528}
   }
 }
 .campaign .pour img:first-child{height:auto;aspect-ratio:3/2}
-#work .photo-card:nth-child(n){width:min(74vw,81svh)}
-#work .photo-card .image-wrap{height:auto;aspect-ratio:3/2}
-#work .photo-card .image-wrap img{animation:none;object-fit:contain}
-#work .photo-grid{perspective:1250px;align-items:center;scrollbar-width:none}
-#work .photo-card a{display:block}
-@media(max-width:700px){#work .photo-card:nth-child(n){width:86vw}}
-@media(prefers-reduced-motion:no-preference){
- @supports(animation-timeline:view()){
-  #work .photo-card a{animation:pass linear both;animation-timeline:view(inline)}
-  @keyframes pass{
-   from{transform:perspective(1100px) rotateY(-27deg) scale(.75);opacity:.45}
-   42%,58%{transform:perspective(1100px) rotateY(0) scale(1);opacity:1}
-   to{transform:perspective(1100px) rotateY(27deg) scale(.75);opacity:.45}
-  }
- }
-}
-
 /* The sticky stage is only enabled when the whole composition fits. */
 .sequence.pinned>section{position:sticky;top:0;min-height:100svh;padding-block:6svh;overflow:hidden}
 .pinned .campaign .pitch,.pinned .campaign .pour img:first-child,
@@ -220,3 +184,47 @@ body{--lime:#d8ed9a;--forest:#0e3528}
 .pinned .campaign:has(.pitch :focus-visible) .pour,.pinned .web-section:has(.web-copy :focus-visible) .browser-demo{visibility:hidden}
 .pinned #film:has(:focus-visible) .film-card{transform:none!important}
 .pinned #film:has(:focus-visible) .film-caption{opacity:1}
+
+/* The central print and its neighbours share one lens, including on reverse scroll. */
+#work{display:flex;align-items:center;flex-direction:column;gap:36px;padding:64px 0;background:var(--paper)}
+.print-title{text-align:center;pointer-events:none}
+.print-title span{font:12px monospace;letter-spacing:.05em}
+.print-title h2{font-size:min(18vw,14svh);letter-spacing:-.08em;line-height:1;margin-top:.14em}
+.print-wall{display:grid;width:92vw;grid-template-columns:repeat(3,minmax(0,1fr));gap:min(1.6vw,2.2svh)}
+.print-wall a{
+  display:block;aspect-ratio:1.5;overflow:hidden;position:relative;cursor:zoom-in;
+  border:clamp(3px,.42vw,8px) solid #101915;border-radius:min(2vw,2.8svh);
+  background:#101915;box-shadow:0 1px 2px #10281f44,0 1.25svh 2svh -1svh #10281f55;
+}
+.print-wall img{position:absolute;width:100%;height:100%;object-fit:cover}
+.print-wall .spotlight-print img{object-position:61% center}
+#work .gallery-page-link{align-self:center;margin:0;font-size:clamp(14px,1.2vw,20px);padding:10px 0;gap:28px}
+.pinned #work{scroll-margin-top:-100px;height:100svh;justify-content:center;padding:0;isolation:isolate;overflow:clip}
+.pinned .print-wall{width:min(92vw,110svh);transform:scale(var(--magnification,1))}
+.pinned .print-title{
+  position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;justify-content:end;
+  padding-bottom:13svh;background:linear-gradient(transparent 30%,#020d0966 65%,#020d09cc);
+  color:white;opacity:var(--title,1)
+}
+.pinned .print-title em,.pinned .print-title span{color:var(--lime)}
+.pinned #work .gallery-page-link{position:absolute;bottom:2svh;opacity:var(--gallery,0);pointer-events:none}
+.pinned #work.wall-open .gallery-page-link,.pinned #work.keyboard-wall:focus-within .gallery-page-link{pointer-events:auto}
+.pinned #work.keyboard-wall:focus-within .spotlight-print img{transform:none}
+.pinned #work.keyboard-wall:focus-within .print-wall{transform:none}
+.pinned #work.keyboard-wall:focus-within .print-title{opacity:0}
+.pinned #work.keyboard-wall:focus-within .gallery-page-link{opacity:1}
+.print-wall a:focus-visible{outline:3px solid var(--forest);outline-offset:3px}
+@media(max-aspect-ratio:1/1){
+  .print-wall{grid-template-columns:repeat(2,minmax(0,1fr));gap:min(3vw,1.55svh)}
+  .pinned .print-wall{width:min(92vw,36svh)}
+  .print-wall a{border-radius:min(4vw,2svh)}
+  .print-wall .spotlight-print{grid-column:1/-1}
+  .pinned .spotlight-print img{transform-origin:100% 40%;transform:scale(calc(1 + .18 * var(--title,0)))}
+}
+@media(max-width:700px){
+  .pinned #work{scroll-margin-top:-30px}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  .print-wall img{transition:transform .55s var(--ease)}
+  .print-wall a:not(.spotlight-print):hover img{transform:scale(1.05)}
+}
