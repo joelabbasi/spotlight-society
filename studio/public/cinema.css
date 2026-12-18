@@ -164,3 +164,59 @@ body{--lime:#d8ed9a;--forest:#0e3528}
   }
  }
 }
+
+/* The sticky stage is only enabled when the whole composition fits. */
+.sequence.pinned>section{position:sticky;top:0;min-height:100svh;padding-block:6svh;overflow:hidden}
+.pinned .campaign .pitch,.pinned .campaign .pour img:first-child,
+.pinned .web-section .browser-demo,.pinned .web-section .phone,
+.pinned .web-section .web-copy,.pinned #film .film-image{animation:none;transition:none}
+.pinned .campaign .pitch{z-index:0}
+.pinned .campaign .pour img:first-child{border-radius:calc(18px * (1 - var(--open,0)))}
+.pinned .campaign .pour{z-index:1}
+.pinned .campaign .pitch h2{margin-block:3svh;font-size:min(8.7vw,16svh)}
+.pinned #film{display:flex;flex-direction:column;justify-content:center}
+.pinned #film .section-top{margin-bottom:4svh}
+.pinned #film .section-title{margin-bottom:5svh}
+.pinned #film .section-title h2{font-size:min(8vw,11svh)}
+.pinned #film .section-title em{display:inline-block;translate:calc((1 - var(--fan,0))*12vw) 0}
+.pinned #film .film-card,.pinned .web-section .browser-demo{transition:none;opacity:1}
+.pinned .film-grid{position:relative}
+.pinned .film-card:nth-child(2){position:relative;z-index:1}
+.pinned .film-card:focus-within{position:relative;z-index:2}
+.pinned .film-caption{opacity:var(--fan,0)}
+.pinned .web-section .web-copy{opacity:calc(1 - var(--unfold,0));translate:calc(-50% * var(--unfold,0)) 0}
+.pinned .web-section .browser-demo{z-index:1}
+@media(max-width:700px){
+ .pinned .campaign{display:flex;flex-direction:column;justify-content:center;align-items:stretch}
+ .pinned .campaign .pitch h2{font-size:14vw}
+ .pinned .campaign .pour{margin:5svh 0 0}
+ .pinned #film .film-grid{gap:1.3svh}
+ .pinned #film .film-image{aspect-ratio:auto;height:15svh}
+ .pinned #film .film-caption{padding-top:4px}
+ .pinned #film .section-title{flex-direction:row;align-items:end;gap:8px;margin-bottom:3svh}
+ .pinned #film .section-title h2{font-size:9vw}
+ .pinned #film .section-title p{font-size:10px;padding:0;max-width:35%}
+ .pinned #film .section-title em{translate:calc((1 - var(--fan,0))*4vw) 0}
+}
+@media(prefers-reduced-motion:no-preference){
+ @supports(animation-timeline:view()){
+  #services .service-row{animation:none}
+  #services .service-row h2,.demo-copy h2,.contact-title{animation:headline-slide linear both;animation-timeline:view();animation-range:entry 0% cover 42%}
+  #services .service-row:nth-child(odd) h2{--offset:35%}
+  #services{overflow:clip}
+  @keyframes headline-slide{from{translate:var(--offset,-35%) 0;opacity:.12;scale:.78}to{translate:0 0;opacity:1;scale:1}}
+ }
+}
+@media(max-width:700px){
+ .sequence.pinned>.web-section{padding-block:3svh;gap:3svh;align-content:center}
+ .pinned .web-copy h2{margin:1.5svh 0;font-size:min(13vw,6svh)}
+ .pinned .web-copy p{line-height:1.35;font-size:14px}
+ .pinned .web-copy .pill-link{margin-top:2svh;padding:12px 18px}
+ .pinned .demo-content h3{margin:12px 0;font-size:32px}
+ .pinned .demo-content img{height:18svh}
+ .pinned .browser-demo{width:92%;margin:auto}
+}
+.pinned .web-copy:has(:focus-visible),.pinned .campaign .pitch:has(:focus-visible){opacity:1!important;translate:none;transform:none!important;position:relative;z-index:3}
+.pinned .campaign:has(.pitch :focus-visible) .pour,.pinned .web-section:has(.web-copy :focus-visible) .browser-demo{visibility:hidden}
+.pinned #film:has(:focus-visible) .film-card{transform:none!important}
+.pinned #film:has(:focus-visible) .film-caption{opacity:1}
