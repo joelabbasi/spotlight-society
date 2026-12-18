@@ -25,7 +25,7 @@ export async function character(article, index, redraw) {
   const canvas = renderer.domElement;
   canvas.tabIndex = 0;
   canvas.setAttribute('aria-label',article.querySelector('h2').textContent+' in 3D. Use arrow keys to rotate.');
-  host.replaceChildren(canvas);
+  host.append(canvas);
   const resize = new ResizeObserver(()=>{
     const w=host.clientWidth,h=host.clientHeight;
     renderer.setSize(w,h,false);
@@ -76,9 +76,24 @@ export async function character(article, index, redraw) {
     offset=e.key==='Home'?0:offset+(e.key==='ArrowLeft'?-.3:.3);
     redraw();
   };
+  let aim=0, gaze=0;
+  canvas.onpointerleave=()=>aim=0;
+  canvas.addEventListener('pointermove',e=>{
+    if (drag || e.pointerType!=='mouse') return;
+    const rect=canvas.getBoundingClientRect();
+    aim=((e.clientX-rect.left)/rect.width-.5)*.74;
+  });
   return (p,t)=>{
     time.value=t ? t*1.65+index*2.2 : 0;
-    pivot.rotation.y=-Math.PI/2+offset+(index?-1:1)*p*Math.PI*2;
+    gaze=t?gaze+(aim-gaze)*.18:0;
+    const turn=p*2*Math.PI;
+    const sweep=turn-.36*Math.sin(turn*2)+(index?-1:1)*.22*Math.sin(turn);
+    pivot.rotation.y=-Math.PI/2+offset+(index?-1:1)*sweep+gaze;
+    key.position.x=2+Math.sin(turn)*3;
+    rim.intensity=3.2+Math.sin(turn)**2*2;
+    if (t) pivot.rotation.z=.012*Math.sin(time.value);
+    else pivot.rotation.z=0;
     renderer.render(scene,camera);
+    host.querySelector("img")?.remove();
   };
 }
