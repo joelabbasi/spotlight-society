@@ -5,7 +5,7 @@ const $$ = s => [...document.querySelectorAll(s)];
 
 // A brief, session-only welcome. The page is never hidden if scripting fails.
 const welcome = $('#welcome');
-const welcomeKey = 'spotlight-welcome-v2';
+const welcomeKey = 'spotlight-welcome-v3';
 let welcomeTimer, welcomeCloseTimer, welcomeTrigger = null;
 function finishWelcome(immediate = false) {
   clearTimeout(welcomeTimer); clearTimeout(welcomeCloseTimer);
@@ -47,43 +47,70 @@ function updateHero() {
   heroFrame = 0;
   if (reducedMotion.matches) { hero.style.removeProperty('--hero-scale'); hero.style.removeProperty('--hero-radius'); return; }
   const progress = Math.min(1, Math.max(0, scrollY / (innerHeight * .45)));
-  hero.style.setProperty('--hero-scale', String(1 - progress * .065));
+  hero.style.setProperty('--hero-scale', String(1 - progress * .16));
   hero.style.setProperty('--hero-radius', `${progress * 20}px`);
 }
 addEventListener('scroll', () => { if (!heroFrame && scrollY < innerHeight * 1.6) heroFrame = requestAnimationFrame(updateHero); }, { passive: true });
 addEventListener('resize', () => { closeMenu(); updateHero(); });
-reducedMotion.addEventListener('change', () => { updateHero(); syncSlideshow(); });
 
-const slides = $$('.hero-image');
-let currentSlide = 0, slideTimer, slidesPaused = reducedMotion.matches, heroVisible = true;
-function syncSlideshow() {
-  clearInterval(slideTimer);
-  if (slidesPaused || reducedMotion.matches || document.hidden || !heroVisible) return;
-  slideTimer = setInterval(() => selectFrame((currentSlide+1)%slides.length),6500);
+const reel = $('#reel'), playback = $('#playback'), cuts = $$('.cuts button');
+let playing = !reducedMotion.matches && !navigator.connection?.saveData;
+let inView = true;
+function syncReel() {
+  if (!playing || !inView || document.hidden || welcome.open) return reel.pause();
+  if (!reel.src) reel.src = '/assets/reel.mp4';
+  reel.play().catch(error => {
+    if (error.name !== 'AbortError') playing = false;
+  });
 }
-const negatives = $$('.negatives button');
-function selectFrame(index) {
-  slides[currentSlide].classList.remove('active');
-  negatives[currentSlide].setAttribute('aria-pressed','false');
-  currentSlide=index;
-  slides[index].classList.add('active');
-  negatives[index].setAttribute('aria-pressed','true');
-  $('#slide-count').textContent='0'+(index+1)+' / 03';
+function playbackLabel() {
+  playback.textContent = reel.paused ? '▶' : 'Ⅱ';
+  playback.setAttribute('aria-label', reel.paused ? 'Play reel' : 'Pause reel');
 }
-negatives.forEach((button,index)=>button.addEventListener('click',()=>{
-  selectFrame(index);
-  syncSlideshow();
-}));
-$('#pause-slides').addEventListener('click', () => {
-  slidesPaused = !slidesPaused;
-  $('#pause-slides').textContent = slidesPaused ? 'Play ▷' : 'Pause Ⅱ';
-  $('#pause-slides').setAttribute('aria-label', slidesPaused ? 'Play slideshow' : 'Pause slideshow');
-  syncSlideshow();
+reel.onplay = reel.onpause = playbackLabel;
+playback.onclick = () => { playing = reel.paused; syncReel(); };
+cuts.forEach(button => button.onclick = () => {
+  if (!reel.src) reel.src = '/assets/reel.mp4';
+  reel.currentTime = Number(button.dataset.time);
 });
-if(reducedMotion.matches) { $('#pause-slides').hidden = true; }
-document.addEventListener('visibilitychange', syncSlideshow);
-if('IntersectionObserver' in window) new IntersectionObserver(entries => { heroVisible = entries[0].isIntersecting; syncSlideshow(); }).observe(hero);
-syncSlideshow();
+reel.ontimeupdate = () => {
+  const index = cuts.findLastIndex(b => reel.currentTime >= Number(b.dataset.time));
+  cuts.forEach((b,i) => b.setAttribute('aria-pressed', i === index));
+  $('#credit').textContent = ['Diablo Lake','Essentials First','Eight Ball','Diablo Lake'][index];
+  $('#elapsed').style.transform = 'scaleX(' + reel.currentTime / 10 + ')';
+};
+welcome.addEventListener('close', syncReel);
+document.addEventListener('visibilitychange', syncReel);
+reducedMotion.addEventListener('change', () => { playing = !reducedMotion.matches; updateHero(); syncReel(); });
+new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; syncReel(); }).observe(hero);
+syncReel();
+const rail = $('.photo-grid');
+let start, moved = false;
+rail.onpointerdown = e => {
+  moved = false;
+  if (e.pointerType === 'mouse' && e.button === 0) start = [e.clientX,rail.scrollLeft];
+};
+rail.ondragstart = e => e.preventDefault();
+rail.onpointermove = e => {
+  if (!start) return;
+  const dx = start[0] - e.clientX;
+  if (Math.abs(dx) > 5) {
+    moved = true;
+    rail.setPointerCapture(e.pointerId);
+    rail.scrollLeft = start[1] + dx;
+  }
+};
+window.addEventListener('pointerup', () => start = null);
+rail.onpointercancel = () => start = null;
+rail.addEventListener('click', e => {
+  if (moved && e.detail) { e.stopPropagation(); e.preventDefault(); }
+}, true);
+let lastY = scrollY;
+addEventListener('scroll', () => {
+  $('#header').classList.toggle('away', scrollY > 85 && scrollY > lastY && !menu.classList.contains('open'));
+  $('#header').classList.toggle('floating', scrollY > 85);
+  lastY = scrollY;
+}, {passive:true});
 
 const menu = $('#navigation'), menuButton = $('.menu-toggle');
 function closeMenu() {
