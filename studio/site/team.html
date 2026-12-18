@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08291e">
+<title>The Team — Spotlight Society</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/team.css">
+<script type="module" src="/team.js"></script>
+</head>
+<body>
+<header>
+  <a class="wordmark" href="/" aria-label="Spotlight Society home">SPOTLIGHT<span>SOCIETY</span></a>
+  <nav aria-label="Studio"><a href="/">Studio</a><a href="/gallery/">Gallery</a><a href="/#demo">Book a demo ↗</a></nav>
+</header>
+<main>
+  <h1>Behind the <em>lens.</em></h1>
+  <div class="duo">
+    <button data-person="mina" aria-label="Meet Mina in 3D" aria-haspopup="dialog">
+      <img src="/assets/mina.webp" alt="Mina with a camera on a gimbal">
+      <span>Mina</span><b>View in 3D ↗</b>
+    </button>
+    <button data-person="joe" aria-label="Meet Joe in 3D" aria-haspopup="dialog">
+      <img src="/assets/joe.webp" alt="Joe with headphones and a cinema rig">
+      <span>Joe</span><b>View in 3D ↗</b>
+    </button>
+  </div>
+</main>
+<dialog aria-labelledby="name">
+  <button id="close" aria-label="Close viewer" autofocus>✕</button>
+  <div id="stage"></div>
+  <div class="info"><h2 id="name"></h2><p role="status"></p><button id="switch"></button></div>
+</dialog>
+</body></html>

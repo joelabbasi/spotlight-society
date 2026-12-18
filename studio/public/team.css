@@ -1,0 +1,36 @@
+body{background:#08291e;color:var(--paper);min-height:100svh}
+header,nav,.info{display:flex;align-items:center;justify-content:space-between;gap:3vw}
+header{padding:26px var(--pad)}
+nav{font-size:14px}
+nav a:last-child,.duo b,#switch{background:var(--lime);color:#08291e;border-radius:44px;padding:14px 20px;font:500 14px Studio,Arial,sans-serif}
+main{width:min(92vw,130svh);margin:2svh auto 8svh}
+h1{font-size:clamp(52px,10svh,140px);letter-spacing:-.075em;text-align:center;line-height:1;margin-bottom:4svh}
+h1 em{color:var(--lime)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.duo button{position:relative;overflow:hidden;isolation:isolate;display:flex;justify-content:space-between;align-items:end;border-radius:26px;padding:7%;height:66svh;background:#021b12}
+.duo img,.duo button:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 14%;z-index:-2}
+.duo button:before{content:'';background:linear-gradient(transparent 56%,#03190ff5),radial-gradient(circle at var(--x,50%) var(--y,15%),#fff5ae25,transparent 48%);z-index:-1}
+.duo span,h2{font-size:clamp(50px,5vw,90px);line-height:.9;letter-spacing:-.07em}
+dialog{background:radial-gradient(ellipse at 50% 20%,#486444,#0a3022 66%,#062018);color:white;width:min(94vw,980px);border-radius:28px;max-height:94svh;margin:auto}
+dialog::backdrop{background:#02110acc;backdrop-filter:blur(14px)}
+body:has(dialog[open]){overflow:hidden}
+#close{position:absolute;right:16px;top:16px;z-index:3;background:#001c13aa;border-radius:50%;width:48px;height:48px}
+model-viewer{width:100%;height:68svh;--progress-bar-color:var(--lime)}
+.info{padding:20px 4% 32px}
+.info p{font-size:14px;text-align:center}
+#stage img{height:60svh;width:100%;object-fit:contain}
+@media(max-width:760px){
+ header{padding-block:20px}nav{font-size:12px}nav a:last-child,.duo b,#switch{font-size:12px;padding:12px}
+ h1{font-size:12vw}.duo{grid-template-columns:1fr}.duo button{height:auto;aspect-ratio: .93}
+ .info{display:grid;grid-template-columns:1fr auto}.info p{grid-row:2;grid-column:1/-1}
+ model-viewer{height:60svh}
+}
+@media(prefers-reduced-motion:no-preference){
+ .duo button,dialog[open]{animation:light-up .85s cubic-bezier(.19,1,.25,1) both}
+ .duo button+button{animation-delay:.14s}
+ .duo img{transition:scale .7s var(--ease)}
+ .duo button:hover img{scale:1.045}
+ .duo b{transition:scale .36s cubic-bezier(.2,1.6,.4,1)}
+ .duo button:active b{scale:.9}
+ @keyframes light-up{from{opacity:0;filter:brightness(.2);transform:translateY(32px)}}
+}
